@@ -1,0 +1,758 @@
+<style>
+/* ── COW MERGER FARM STYLES ── */
+#farm-root {
+  --farm-bg: #0d1a0e;
+  --farm-surface: #14261a;
+  --farm-surface2: #1c3323;
+  --farm-border: #2a4a30;
+  --farm-text: #e8f5e9;
+  --farm-muted: #7a9e82;
+  --farm-green: #22c55e;
+  --farm-gold: #f59e0b;
+  --farm-red: #ef4444;
+  --farm-accent: #86efac;
+  --farm-radius: 14px;
+  background: var(--farm-bg);
+  color: var(--farm-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  padding: 0 0 4rem;
+}
+#farm-root * { box-sizing: border-box; margin: 0; padding: 0; }
+
+.farm-header {
+  background: var(--farm-surface);
+  border-bottom: 1px solid var(--farm-border);
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.farm-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.farm-title span { color: var(--farm-green); }
+.farm-currencies {
+  display: flex;
+  gap: 0.8rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.farm-currency-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--farm-surface2);
+  border: 1px solid var(--farm-border);
+  border-radius: 100px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.farm-currency-badge .cur-icon { font-size: 1rem; }
+.farm-currency-badge.gold-badge { border-color: var(--farm-gold); color: var(--farm-gold); }
+.farm-currency-badge.sp-badge { border-color: #818cf8; color: #818cf8; }
+.farm-currency-badge .cur-val { font-size: 0.95rem; }
+
+.farm-body {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 1.2rem;
+  padding: 1.2rem 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+@media (max-width: 640px) {
+  .farm-body { grid-template-columns: 1fr; }
+}
+
+/* ── GRID ── */
+.farm-grid-section { }
+.farm-grid-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--farm-muted);
+  margin-bottom: 0.75rem;
+}
+.farm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.farm-cell {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 2px solid var(--farm-border);
+  background: var(--farm-surface2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+  position: relative;
+  user-select: none;
+  min-height: 80px;
+}
+.farm-cell:hover { border-color: var(--farm-muted); }
+.farm-cell.has-cow:hover { border-color: var(--farm-green); transform: scale(1.04); }
+.farm-cell.selected {
+  border-color: var(--farm-green);
+  box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
+  transform: scale(1.06);
+}
+.farm-cell.merge-target {
+  border-color: var(--farm-gold);
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.3);
+  animation: pulse-gold 0.6s ease infinite alternate;
+}
+@keyframes pulse-gold {
+  from { box-shadow: 0 0 0 2px rgba(245,158,11,0.2); }
+  to   { box-shadow: 0 0 0 5px rgba(245,158,11,0.4); }
+}
+.farm-cell.merge-done {
+  animation: pop 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+@keyframes pop {
+  0%   { transform: scale(1.0); }
+  40%  { transform: scale(1.25); }
+  70%  { transform: scale(0.95); }
+  100% { transform: scale(1.0); }
+}
+.farm-cell.empty-hint {
+  border-style: dashed;
+  opacity: 0.45;
+}
+.cell-emoji { font-size: 2rem; line-height: 1; }
+.cell-level {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--farm-muted);
+  margin-top: 3px;
+}
+.cell-income {
+  font-size: 0.58rem;
+  color: var(--farm-gold);
+  font-weight: 700;
+  position: absolute;
+  bottom: 5px;
+  right: 7px;
+}
+
+/* ── SIDEBAR ── */
+.farm-sidebar {}
+.farm-panel {
+  background: var(--farm-surface);
+  border: 1px solid var(--farm-border);
+  border-radius: var(--farm-radius);
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.9rem;
+}
+.farm-panel-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--farm-muted);
+  margin-bottom: 0.8rem;
+}
+.farm-buy-btn {
+  width: 100%;
+  padding: 0.7rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--farm-green);
+  background: rgba(34,197,94,0.1);
+  color: var(--farm-green);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 0.5rem;
+}
+.farm-buy-btn:hover:not(:disabled) { background: rgba(34,197,94,0.2); }
+.farm-buy-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: var(--farm-border);
+  color: var(--farm-muted);
+}
+.farm-buy-btn.gold-buy {
+  border-color: var(--farm-gold);
+  background: rgba(245,158,11,0.1);
+  color: var(--farm-gold);
+}
+.farm-buy-btn.gold-buy:hover:not(:disabled) { background: rgba(245,158,11,0.2); }
+.farm-buy-cost {
+  font-size: 0.78rem;
+  color: var(--farm-muted);
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+.farm-hint {
+  font-size: 0.78rem;
+  color: var(--farm-muted);
+  line-height: 1.5;
+  margin-top: 0.5rem;
+}
+.farm-income-rate {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--farm-gold);
+  margin-bottom: 0.2rem;
+}
+.farm-income-sub { font-size: 0.78rem; color: var(--farm-muted); }
+.farm-ticker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+  color: var(--farm-muted);
+}
+.farm-ticker-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--farm-green);
+  animation: blink 1.2s ease infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+/* ── COW LEGEND ── */
+.cow-legend { display: flex; flex-direction: column; gap: 6px; }
+.cow-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+.cow-legend-emoji { font-size: 1.1rem; width: 1.6rem; text-align: center; }
+.cow-legend-name { color: var(--farm-text); flex: 1; }
+.cow-legend-income { color: var(--farm-gold); font-size: 0.75rem; font-weight: 700; }
+
+/* ── TOAST ── */
+#farm-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(30px);
+  background: var(--farm-surface);
+  border: 1px solid var(--farm-border);
+  color: var(--farm-text);
+  padding: 0.6rem 1.3rem;
+  border-radius: 100px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  z-index: 999;
+  white-space: nowrap;
+}
+#farm-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── STUDY POINTS LOG ── */
+.sp-log-entry {
+  font-size: 0.78rem;
+  color: var(--farm-muted);
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--farm-border);
+  display: flex;
+  justify-content: space-between;
+}
+.sp-log-entry:last-child { border-bottom: none; }
+.sp-log-entry .sp-log-pts { color: #818cf8; font-weight: 700; }
+</style>
+
+<div id="farm-root">
+  <!-- Header bar -->
+  <div class="farm-header">
+    <div class="farm-title">🐄 <span>Cow Merger</span> <span style="color:var(--farm-muted); font-weight:400; font-size:0.85rem;">Reward Edition</span></div>
+    <div class="farm-currencies">
+      <div class="farm-currency-badge gold-badge">
+        <span class="cur-icon">💰</span>
+        <span class="cur-val" id="farm-cash-display">0</span>
+        <span style="font-size:0.75rem; opacity:0.7;">Farm Cash</span>
+      </div>
+      <div class="farm-currency-badge sp-badge">
+        <span class="cur-icon">⭐</span>
+        <span class="cur-val" id="farm-sp-display">0</span>
+        <span style="font-size:0.75rem; opacity:0.7;">Study Points</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="farm-body">
+    <!-- Grid -->
+    <div class="farm-grid-section">
+      <div class="farm-grid-label">Your Farm — click a cow to select, then click another to merge</div>
+      <div class="farm-grid" id="farm-grid"></div>
+      <div style="margin-top:0.75rem; font-size:0.78rem; color:var(--farm-muted);" id="farm-grid-status"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="farm-sidebar">
+      <!-- Income -->
+      <div class="farm-panel">
+        <div class="farm-panel-title">Passive Income</div>
+        <div class="farm-income-rate" id="farm-income-rate">0</div>
+        <div class="farm-income-sub">Farm Cash / 5 sec</div>
+        <div class="farm-ticker">
+          <div class="farm-ticker-dot"></div>
+          <span id="farm-ticker-text">Generating…</span>
+        </div>
+      </div>
+
+      <!-- Shop -->
+      <div class="farm-panel">
+        <div class="farm-panel-title">🛒 Shop</div>
+        <button class="farm-buy-btn" id="btn-buy-sp" onclick="farmBuyCowSP()">Buy Calf 🐄</button>
+        <div class="farm-buy-cost" id="buy-sp-cost-label">Cost: 10 ⭐ Study Points</div>
+        <button class="farm-buy-btn gold-buy" id="btn-buy-gold" onclick="farmBuyCowGold()">Buy Calf 🐄</button>
+        <div class="farm-buy-cost" id="buy-gold-cost-label">Cost: 500 💰 Farm Cash</div>
+        <p class="farm-hint">Earn Study Points by completing flashcard sessions. Higher score = more points.</p>
+      </div>
+
+      <!-- Cow legend -->
+      <div class="farm-panel">
+        <div class="farm-panel-title">🐄 Cow Levels</div>
+        <div class="cow-legend" id="farm-legend"></div>
+      </div>
+
+      <!-- Study Points log -->
+      <div class="farm-panel">
+        <div class="farm-panel-title">⭐ Study Points Log</div>
+        <div id="farm-sp-log" style="max-height:120px; overflow-y:auto;">
+          <div style="font-size:0.78rem; color:var(--farm-muted);">Complete a flashcard session to earn points.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="farm-toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ═══════════════════════════════════════════════════════
+     COW DEFINITIONS
+  ═══════════════════════════════════════════════════════ */
+  var COW_TYPES = [
+    null, // index 0 unused
+    { name: 'Calf',         emoji: '🐄', income: 1   },   // L1
+    { name: 'Dairy Cow',    emoji: '🐮', income: 3   },   // L2
+    { name: 'Highland',     emoji: '🦬', income: 8   },   // L3
+    { name: 'Angus',        emoji: '🐃', income: 20  },   // L4
+    { name: 'Longhorn',     emoji: '🤠', income: 50  },   // L5
+    { name: 'Yak',          emoji: '🦣', income: 120 },   // L6
+    { name: 'Bull',         emoji: '🐂', income: 300 },   // L7
+    { name: 'Ox',           emoji: '💪', income: 750 },   // L8
+    { name: 'Golden Cow',   emoji: '✨', income: 1800},   // L9
+    { name: 'LEGEND',       emoji: '👑', income: 5000},   // L10 (max)
+  ];
+
+  var GRID_SIZE = 16; // 4×4
+  var MAX_LEVEL = 10;
+  var INCOME_INTERVAL_MS = 5000;
+  var SP_BASE_COST = 10;        // Study Points for first cow
+  var SP_COST_SCALE = 1.15;     // Each purchase costs 15% more
+  var GOLD_BASE_COST = 500;     // Farm Cash fallback
+  var GOLD_COST_SCALE = 1.2;
+
+  /* ═══════════════════════════════════════════════════════
+     STATE
+  ═══════════════════════════════════════════════════════ */
+  var STORAGE_KEY = 'neur0004_farm';
+
+  function defaultState() {
+    return {
+      grid: Array(GRID_SIZE).fill(null),  // null or { id, level }
+      farmCash: 0,
+      studyPoints: 0,
+      cowsBought: 0,          // for cost scaling
+      goldCowsBought: 0,
+      spLog: [],              // [{date, pts, reason}]
+      _nextId: 1
+    };
+  }
+
+  var S = loadState();
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        // Merge with default to handle new keys across versions
+        var def = defaultState();
+        return Object.assign(def, parsed);
+      }
+    } catch(e) {}
+    return defaultState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     COST HELPERS
+  ═══════════════════════════════════════════════════════ */
+  function spCostNext() {
+    return Math.round(SP_BASE_COST * Math.pow(SP_COST_SCALE, S.cowsBought));
+  }
+  function goldCostNext() {
+    return Math.round(GOLD_BASE_COST * Math.pow(GOLD_COST_SCALE, S.goldCowsBought));
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     GRID HELPERS
+  ═══════════════════════════════════════════════════════ */
+  function freeSlot() {
+    return S.grid.indexOf(null);
+  }
+  function hasFreeSlot() {
+    return freeSlot() !== -1;
+  }
+  function totalIncome() {
+    return S.grid.reduce(function(sum, cell) {
+      return sum + (cell ? COW_TYPES[cell.level].income : 0);
+    }, 0);
+  }
+  function nextId() {
+    return S._nextId++;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     PASSIVE INCOME TIMER
+  ═══════════════════════════════════════════════════════ */
+  var incomeTimer = null;
+  function startIncomeTimer() {
+    if (incomeTimer) clearInterval(incomeTimer);
+    incomeTimer = setInterval(function() {
+      var income = totalIncome();
+      if (income > 0) {
+        S.farmCash += income;
+        saveState();
+        renderCurrencies();
+        renderIncomePanel();
+        // Brief flash on ticker
+        var el = document.getElementById('farm-ticker-text');
+        if (el) {
+          el.textContent = '+' + income + ' earned!';
+          el.style.color = '#22c55e';
+          setTimeout(function() {
+            if (el) { el.textContent = 'Generating…'; el.style.color = ''; }
+          }, 1500);
+        }
+      }
+    }, INCOME_INTERVAL_MS);
+  }
+  // Clean up when tab is hidden / panel unmounted via page unload — best effort
+  window.addEventListener('beforeunload', function() {
+    if (incomeTimer) clearInterval(incomeTimer);
+  });
+
+  /* ═══════════════════════════════════════════════════════
+     SELECTION STATE (click-to-merge)
+  ═══════════════════════════════════════════════════════ */
+  var selectedIndex = null;
+
+  /* ═══════════════════════════════════════════════════════
+     BUY COW
+  ═══════════════════════════════════════════════════════ */
+  window.farmBuyCowSP = function() {
+    var cost = spCostNext();
+    if (!hasFreeSlot()) { toast('Grid is full! Merge some cows first.'); return; }
+    if (S.studyPoints < cost) { toast('Not enough Study Points (' + cost + ' ⭐ needed).'); return; }
+    S.studyPoints -= cost;
+    S.cowsBought++;
+    placeCow(1);
+    saveState();
+    renderAll();
+    toast('🐄 Calf placed! Next costs ' + spCostNext() + ' ⭐');
+  };
+
+  window.farmBuyCowGold = function() {
+    var cost = goldCostNext();
+    if (!hasFreeSlot()) { toast('Grid is full! Merge some cows first.'); return; }
+    if (S.farmCash < cost) { toast('Not enough Farm Cash (' + formatNum(cost) + ' 💰 needed).'); return; }
+    S.farmCash -= cost;
+    S.goldCowsBought++;
+    placeCow(1);
+    saveState();
+    renderAll();
+    toast('🐄 Calf placed!');
+  };
+
+  function placeCow(level) {
+    var slot = freeSlot();
+    S.grid[slot] = { id: nextId(), level: level };
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     CELL CLICK → SELECT / MERGE
+  ═══════════════════════════════════════════════════════ */
+  window.farmCellClick = function(idx) {
+    var cell = S.grid[idx];
+
+    // Clicking empty cell with nothing selected → do nothing
+    if (!cell && selectedIndex === null) return;
+
+    // Clicking empty cell with cow selected → move cow there
+    if (!cell && selectedIndex !== null) {
+      S.grid[idx] = S.grid[selectedIndex];
+      S.grid[selectedIndex] = null;
+      selectedIndex = null;
+      saveState();
+      renderGrid();
+      return;
+    }
+
+    // No cow selected → select this one
+    if (selectedIndex === null) {
+      selectedIndex = idx;
+      renderGrid();
+      return;
+    }
+
+    // Same cell clicked → deselect
+    if (selectedIndex === idx) {
+      selectedIndex = null;
+      renderGrid();
+      return;
+    }
+
+    // Different cow clicked
+    var src = S.grid[selectedIndex];
+    var tgt = S.grid[idx];
+
+    // Both exist and same level → merge
+    if (src && tgt && src.level === tgt.level) {
+      if (src.level >= MAX_LEVEL) {
+        toast('Already at max level (LEGEND)! 👑');
+        selectedIndex = null;
+        renderGrid();
+        return;
+      }
+      var newLevel = src.level + 1;
+      S.grid[idx] = { id: nextId(), level: newLevel };
+      S.grid[selectedIndex] = null;
+      selectedIndex = null;
+      saveState();
+      renderGrid();
+      // Pop animation on merged cell
+      var mergedEl = document.querySelector('[data-farm-idx="' + idx + '"]');
+      if (mergedEl) {
+        mergedEl.classList.add('merge-done');
+        setTimeout(function() { mergedEl.classList.remove('merge-done'); }, 400);
+      }
+      renderCurrencies();
+      renderIncomePanel();
+      updateShopButtons();
+      var cow = COW_TYPES[newLevel];
+      toast('✨ Merged into ' + cow.name + ' ' + cow.emoji + ' (L' + newLevel + ')');
+      return;
+    }
+
+    // Different levels or one is null → swap selection to new target
+    selectedIndex = idx;
+    renderGrid();
+  };
+
+  /* ═══════════════════════════════════════════════════════
+     RENDER GRID
+  ═══════════════════════════════════════════════════════ */
+  function renderGrid() {
+    var container = document.getElementById('farm-grid');
+    if (!container) return;
+    container.innerHTML = '';
+
+    S.grid.forEach(function(cell, idx) {
+      var div = document.createElement('div');
+      div.className = 'farm-cell';
+      div.setAttribute('data-farm-idx', idx);
+      div.onclick = function() { farmCellClick(idx); };
+
+      if (cell) {
+        var cow = COW_TYPES[cell.level];
+        div.classList.add('has-cow');
+        if (idx === selectedIndex) div.classList.add('selected');
+
+        // Highlight valid merge targets when a cow is selected
+        if (selectedIndex !== null && selectedIndex !== idx) {
+          var srcCell = S.grid[selectedIndex];
+          if (srcCell && cell.level === srcCell.level && cell.level < MAX_LEVEL) {
+            div.classList.add('merge-target');
+          }
+        }
+
+        div.innerHTML =
+          '<div class="cell-emoji">' + cow.emoji + '</div>' +
+          '<div class="cell-level">L' + cell.level + ' ' + cow.name + '</div>' +
+          '<div class="cell-income">+' + cow.income + '/5s</div>';
+      } else {
+        div.classList.add('empty-hint');
+      }
+
+      container.appendChild(div);
+    });
+
+    // Grid status text
+    var occupied = S.grid.filter(Boolean).length;
+    var statusEl = document.getElementById('farm-grid-status');
+    if (statusEl) {
+      statusEl.textContent = occupied + ' / ' + GRID_SIZE + ' slots occupied' +
+        (selectedIndex !== null ? ' · ' + COW_TYPES[S.grid[selectedIndex].level].emoji + ' selected — click another to merge or move' : '');
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     RENDER CURRENCIES
+  ═══════════════════════════════════════════════════════ */
+  function renderCurrencies() {
+    var cash = document.getElementById('farm-cash-display');
+    var sp = document.getElementById('farm-sp-display');
+    if (cash) cash.textContent = formatNum(Math.floor(S.farmCash));
+    if (sp) sp.textContent = Math.floor(S.studyPoints);
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     RENDER INCOME PANEL
+  ═══════════════════════════════════════════════════════ */
+  function renderIncomePanel() {
+    var el = document.getElementById('farm-income-rate');
+    if (el) el.textContent = formatNum(totalIncome());
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     RENDER SHOP BUTTONS
+  ═══════════════════════════════════════════════════════ */
+  function updateShopButtons() {
+    var spCost = spCostNext();
+    var goldCost = goldCostNext();
+    var full = !hasFreeSlot();
+
+    var btnSP = document.getElementById('btn-buy-sp');
+    var btnGold = document.getElementById('btn-buy-gold');
+    var labelSP = document.getElementById('buy-sp-cost-label');
+    var labelGold = document.getElementById('buy-gold-cost-label');
+
+    if (btnSP) btnSP.disabled = full || S.studyPoints < spCost;
+    if (btnGold) btnGold.disabled = full || S.farmCash < goldCost;
+    if (labelSP) labelSP.textContent = 'Cost: ' + spCost + ' ⭐ Study Points' + (full ? ' (grid full)' : '');
+    if (labelGold) labelGold.textContent = 'Cost: ' + formatNum(goldCost) + ' 💰 Farm Cash' + (full ? ' (grid full)' : '');
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     RENDER COW LEGEND
+  ═══════════════════════════════════════════════════════ */
+  function renderLegend() {
+    var el = document.getElementById('farm-legend');
+    if (!el) return;
+    el.innerHTML = '';
+    for (var i = 1; i <= MAX_LEVEL; i++) {
+      var c = COW_TYPES[i];
+      var row = document.createElement('div');
+      row.className = 'cow-legend-row';
+      row.innerHTML =
+        '<span class="cow-legend-emoji">' + c.emoji + '</span>' +
+        '<span class="cow-legend-name">L' + i + ' ' + c.name + '</span>' +
+        '<span class="cow-legend-income">+' + c.income + '/5s</span>';
+      el.appendChild(row);
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     RENDER STUDY POINTS LOG
+  ═══════════════════════════════════════════════════════ */
+  function renderSPLog() {
+    var el = document.getElementById('farm-sp-log');
+    if (!el) return;
+    if (!S.spLog.length) {
+      el.innerHTML = '<div style="font-size:0.78rem; color:var(--farm-muted);">Complete a flashcard session to earn points.</div>';
+      return;
+    }
+    el.innerHTML = S.spLog.slice(-8).reverse().map(function(entry) {
+      return '<div class="sp-log-entry"><span>' + entry.reason + '</span><span class="sp-log-pts">+' + entry.pts + ' ⭐</span></div>';
+    }).join('');
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     FULL RENDER
+  ═══════════════════════════════════════════════════════ */
+  function renderAll() {
+    renderCurrencies();
+    renderGrid();
+    renderIncomePanel();
+    updateShopButtons();
+    renderSPLog();
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     PUBLIC: ADD STUDY POINTS (called from flashcard hook)
+  ═══════════════════════════════════════════════════════ */
+  window.farmAddStudyPoints = function(pts, reason) {
+    if (pts <= 0) return;
+    S.studyPoints += pts;
+    S.spLog.push({ date: new Date().toLocaleDateString('en-GB'), pts: pts, reason: reason || 'Flashcard session' });
+    saveState();
+    renderAll();
+    toast('⭐ +'  + pts + ' Study Points earned!');
+  };
+
+  /* Expose for syncing SP from main app on tab open */
+  window.farmSyncStudyPoints = function(totalPts) {
+    // Only update if external source has more (avoids losing points spent in farm)
+    if (typeof totalPts === 'number' && totalPts > S.studyPoints) {
+      S.studyPoints = totalPts;
+      saveState();
+      renderAll();
+    }
+  };
+
+  /* ═══════════════════════════════════════════════════════
+     TOAST
+  ═══════════════════════════════════════════════════════ */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('farm-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2500);
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     UTILS
+  ═══════════════════════════════════════════════════════ */
+  function formatNum(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+    return String(Math.floor(n));
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     INIT
+  ═══════════════════════════════════════════════════════ */
+  renderLegend();
+  renderAll();
+  startIncomeTimer();
+
+})();
+</script>

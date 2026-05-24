@@ -1,0 +1,275 @@
+<div class="section-header" style="border-color: #8e24aa">
+  <span class="section-num" style="background:#8e24aa; color:#fff">BLOCK 2</span>
+  <span class="section-title">Alzheimer's Disease</span>
+</div>
+
+<!-- Overview paragraph -->
+<p style="margin: 0 0 18px; font-size: 1.05rem; line-height: 1.7; color: #333;">
+  Alzheimer's disease (AD) is a <strong>progressive neurodegenerative disease</strong> and the leading cause of dementia worldwide.
+  It is characterised pathologically by two hallmarks: <strong>amyloid plaques</strong> (extracellular deposits of A&beta; peptide) and
+  <strong>neurofibrillary tangles</strong> (intracellular aggregates of hyperphosphorylated tau protein). The aetiology is
+  multifactorial — both <strong>genetic and environmental factors</strong> contribute — and genome-wide association studies (GWAS)
+  are the primary tool used to identify genetic risk variants at population scale.
+</p>
+
+<!-- 1. Examples box -->
+<div class="example-box">
+  <div class="example-box-title">Real-World Examples</div>
+  <ul>
+    <li><strong>GWAS finding:</strong> Large-scale GWAS identified variants near the <em>CLU</em> (clusterin) and <em>CR1</em> (complement receptor 1) genes as risk factors for late-onset AD — both pointing toward the complement/immune pathway long before the mechanism was understood.</li>
+    <li><strong>C1QA in action:</strong> Complement protein C1QA tags synapses in early AD &rarr; microglia recognise the "eat me" signal &rarr; prune those synapses &rarr; progressive synapse loss &rarr; memory and cognitive decline.</li>
+    <li><strong>WebGestalt use:</strong> Input a list of 50 GWAS-significant genes &rarr; WebGestalt maps them to known pathways &rarr; output: <em>immune response</em>, <em>complement cascade</em>, and <em>synaptic transmission</em> emerge as top enriched pathways, telling you where to focus mechanistic research.</li>
+    <li><strong>IL1B in AD brains:</strong> Post-mortem studies show markedly elevated IL-1&beta; protein levels in AD brain tissue compared with age-matched healthy controls, directly linking neuroinflammation to disease pathology.</li>
+  </ul>
+</div>
+
+<!-- 2. Key definitions grid -->
+<h3 style="color:#8e24aa; margin: 24px 0 12px; font-size:1.1rem; letter-spacing:.03em;">Key Definitions</h3>
+<div class="def-grid">
+
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">GWAS</div>
+    <div class="def-body">Genome-Wide Association Study. A large-scale approach that scans the entire genome of thousands of individuals (patients vs healthy controls) to find DNA variants statistically associated with a disease or trait.</div>
+  </div>
+
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">SNP</div>
+    <div class="def-body">Single Nucleotide Polymorphism. A variation at a single position in the DNA sequence (e.g. A instead of G). SNPs that occur more frequently in AD patients than healthy controls are flagged as potential risk variants.</div>
+  </div>
+
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">Amyloid Plaque</div>
+    <div class="def-body">Extracellular deposits of misfolded amyloid-beta (A&beta;) peptide in brain parenchyma. Produced by abnormal cleavage of amyloid precursor protein (APP). One of the two defining pathological hallmarks of AD.</div>
+  </div>
+
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">Neurofibrillary Tangles</div>
+    <div class="def-body">Intraneuronal accumulations of hyperphosphorylated tau protein that disrupts microtubule stability and axonal transport. The second defining hallmark of AD; burden correlates with cognitive decline.</div>
+  </div>
+
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">Neuroinflammation</div>
+    <div class="def-body">Pathological activation of the brain's immune system — primarily microglia and astrocytes — in response to disease. In AD, chronic neuroinflammation is driven by both A&beta;/tau and inflammatory cytokines such as IL-1&beta;.</div>
+  </div>
+
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">Microglia</div>
+    <div class="def-body">Resident immune cells of the CNS. In healthy brains they survey for damage and prune unnecessary synapses during development. In AD, they become chronically activated and contribute to aberrant synapse elimination and inflammatory damage.</div>
+  </div>
+
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">Complement System</div>
+    <div class="def-body">A branch of the innate immune system that "complements" antibody-mediated immunity. Complement proteins (e.g. C1QA) can tag cells or synapses for phagocytosis. In AD, this system is aberrantly activated at synapses.</div>
+  </div>
+
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">Bioinformatics</div>
+    <div class="def-body">The use of computational tools and databases to interpret large biological datasets. In the context of GWAS, bioinformatics tools such as WebGestalt map lists of risk genes onto known biological pathways to reveal mechanistic insight.</div>
+  </div>
+
+</div>
+
+<!-- 3. GWAS methodology info-box (purple) -->
+<div class="info-box" style="border-left: 4px solid #8e24aa; background: #f9f0ff; margin: 24px 0;">
+  <div class="info-box-title" style="color:#8e24aa;">GWAS Methodology — Step by Step</div>
+  <ol style="margin: 10px 0 0 18px; padding: 0; line-height: 1.9; color: #333;">
+    <li><strong>Collect cells</strong> — Use blood or skin cells from thousands of AD patients and age-matched healthy controls. Brain tissue is <em>not</em> used because live neurons cannot be easily sampled.</li>
+    <li><strong>Extract DNA</strong> — Isolate genomic DNA from the collected cells.</li>
+    <li><strong>Genotype</strong> — Use SNP arrays or whole-genome sequencing to identify single nucleotide polymorphisms (SNPs) across each participant's genome (millions of positions).</li>
+    <li><strong>Compare patient vs control</strong> — Apply statistical tests (e.g. logistic regression) to find SNPs significantly more common in AD patients than in controls. Threshold: p &lt; 5&times;10&sup8; (genome-wide significance).</li>
+    <li><strong>Find significant SNPs</strong> — Generate a Manhattan plot; peaks indicate genomic loci associated with AD risk.</li>
+    <li><strong>Map to genes</strong> — Annotate significant SNPs to nearby or overlapping genes (e.g. a SNP near <em>CLU</em> implicates the CLU gene).</li>
+    <li><strong>Pathway analysis</strong> — Feed the gene list into tools such as WebGestalt to identify which biological pathways are enriched, revealing the biological processes underlying the genetic associations.</li>
+  </ol>
+  <p style="margin: 12px 0 0; font-size: 0.9rem; color: #6a1b9a; font-style: italic;">
+    Key point: a single mutation alone usually does not cause Alzheimer's — multiple variants across many genes collectively increase risk, reflecting the complex, polygenic nature of AD.
+  </p>
+</div>
+
+<!-- 4. Three gene case-cards -->
+<h3 style="color:#8e24aa; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">Key Genes from Workshop</h3>
+
+<div class="case-card" style="border-left: 5px solid #8e24aa; background: #f9f0ff; margin-bottom: 16px; padding: 18px 20px; border-radius: 6px;">
+  <div style="display:flex; align-items:baseline; gap:10px; margin-bottom: 8px;">
+    <span style="font-size:1.3rem; font-weight:700; color:#8e24aa;">NFKB1</span>
+    <span style="font-size:0.9rem; color:#555; font-style:italic;">Nuclear Factor of Kappa Light Polypeptide Gene Enhancer in B Cells 1, p105</span>
+  </div>
+  <table style="width:100%; border-collapse:collapse; font-size:0.93rem;">
+    <tr>
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#6a1b9a; white-space:nowrap; vertical-align:top; width:160px;">Function</td>
+      <td style="padding:6px 0; color:#333;">Transcription factor that regulates the expression of cytokines and inflammatory genes. Acts as a master switch for inflammatory gene programmes in immune and glial cells.</td>
+    </tr>
+    <tr style="background: rgba(142,36,170,0.05);">
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#6a1b9a; vertical-align:top;">Neurodegenerative Link</td>
+      <td style="padding:6px 0; color:#333;">Alzheimer's disease, Parkinson's disease, ALS (amyotrophic lateral sclerosis), Multiple Sclerosis</td>
+    </tr>
+    <tr>
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#6a1b9a; vertical-align:top;">Mechanistic Role</td>
+      <td style="padding:6px 0; color:#333;">Drives neuroinflammatory gene expression in <strong>microglia</strong> and <strong>astrocytes</strong>. When activated by A&beta; or tau, NF-&kappa;B switches on a broad inflammatory programme — upregulating IL-1&beta;, TNF-&alpha;, and other cytokines — that sustains chronic neuroinflammation and accelerates neurodegeneration.</td>
+    </tr>
+  </table>
+</div>
+
+<div class="case-card" style="border-left: 5px solid #1565c0; background: #e8f0fe; margin-bottom: 16px; padding: 18px 20px; border-radius: 6px;">
+  <div style="display:flex; align-items:baseline; gap:10px; margin-bottom: 8px;">
+    <span style="font-size:1.3rem; font-weight:700; color:#1565c0;">IL1B</span>
+    <span style="font-size:0.9rem; color:#555; font-style:italic;">Interleukin 1 Beta</span>
+  </div>
+  <table style="width:100%; border-collapse:collapse; font-size:0.93rem;">
+    <tr>
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#1565c0; white-space:nowrap; vertical-align:top; width:160px;">Function</td>
+      <td style="padding:6px 0; color:#333;">Pro-inflammatory cytokine secreted primarily by activated microglia and macrophages. Signals to surrounding cells to amplify the inflammatory response.</td>
+    </tr>
+    <tr style="background: rgba(21,101,192,0.05);">
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#1565c0; vertical-align:top;">Neurodegenerative Link</td>
+      <td style="padding:6px 0; color:#333;">Alzheimer's disease, Parkinson's disease, traumatic brain injury (TBI)</td>
+    </tr>
+    <tr>
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#1565c0; vertical-align:top;">Mechanistic Role</td>
+      <td style="padding:6px 0; color:#333;">Markedly elevated in post-mortem AD brains vs healthy controls. Induces <strong>glial activation</strong> and <strong>synaptic dysfunction</strong> — it impairs long-term potentiation (LTP) directly and promotes further cytokine release, creating a self-amplifying inflammatory loop that damages neurons.</td>
+    </tr>
+  </table>
+</div>
+
+<div class="case-card" style="border-left: 5px solid #00695c; background: #e0f2f1; margin-bottom: 16px; padding: 18px 20px; border-radius: 6px;">
+  <div style="display:flex; align-items:baseline; gap:10px; margin-bottom: 8px;">
+    <span style="font-size:1.3rem; font-weight:700; color:#00695c;">C1QA</span>
+    <span style="font-size:0.9rem; color:#555; font-style:italic;">Complement Component 1, q Subcomponent, Alpha Polypeptide</span>
+  </div>
+  <table style="width:100%; border-collapse:collapse; font-size:0.93rem;">
+    <tr>
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#00695c; white-space:nowrap; vertical-align:top; width:160px;">Function</td>
+      <td style="padding:6px 0; color:#333;">Part of the complement immune system (C1q is the recognition unit of the classical complement pathway). Normally tags pathogens and cellular debris for phagocytosis by immune cells.</td>
+    </tr>
+    <tr style="background: rgba(0,105,92,0.05);">
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#00695c; vertical-align:top;">Neurodegenerative Link</td>
+      <td style="padding:6px 0; color:#333;">Alzheimer's disease, glaucoma</td>
+    </tr>
+    <tr>
+      <td style="padding:6px 10px 6px 0; font-weight:600; color:#00695c; vertical-align:top;">Mechanistic Role</td>
+      <td style="padding:6px 0; color:#333;">In early AD, C1QA is aberrantly deposited on <strong>synapses</strong> — tagging them as targets for microglial phagocytosis. This converts a normal developmental pruning mechanism into a pathological process: synapses are eliminated when they should not be, producing the synapse loss that underlies early memory impairment. Distinct from IL-1&beta; — this is about aberrant <em>elimination</em>, not cytokine-driven inflammation.</td>
+    </tr>
+  </table>
+</div>
+
+<!-- 5. Gene function comparison table -->
+<h3 style="color:#8e24aa; margin: 28px 0 12px; font-size:1.1rem; letter-spacing:.03em;">Gene Function Comparison</h3>
+<table class="compare-table" style="width:100%; border-collapse:collapse; font-size:0.92rem;">
+  <thead>
+    <tr style="background:#8e24aa; color:#fff;">
+      <th style="padding:10px 14px; text-align:left;">Gene</th>
+      <th style="padding:10px 14px; text-align:left;">Type</th>
+      <th style="padding:10px 14px; text-align:left;">Role in Brain</th>
+      <th style="padding:10px 14px; text-align:left;">AD Link</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="background:#fdf4ff;">
+      <td style="padding:10px 14px; font-weight:600; color:#8e24aa;">NFKB1</td>
+      <td style="padding:10px 14px;">Transcription factor</td>
+      <td style="padding:10px 14px;">Master regulator of inflammatory gene expression; activated in microglia and astrocytes during neurodegeneration</td>
+      <td style="padding:10px 14px;">Drives chronic neuroinflammatory gene programmes (cytokines, chemokines) that accelerate neuronal loss in AD, PD, ALS, MS</td>
+    </tr>
+    <tr>
+      <td style="padding:10px 14px; font-weight:600; color:#1565c0;">IL1B</td>
+      <td style="padding:10px 14px;">Pro-inflammatory cytokine</td>
+      <td style="padding:10px 14px;">Secreted by activated microglia; signals to neurons and glia; impairs synaptic plasticity (LTP) at high concentrations</td>
+      <td style="padding:10px 14px;">Markedly elevated in AD post-mortem brains; induces glial activation and synaptic dysfunction; amplifies inflammatory loop</td>
+    </tr>
+    <tr style="background:#fdf4ff;">
+      <td style="padding:10px 14px; font-weight:600; color:#00695c;">C1QA</td>
+      <td style="padding:10px 14px;">Complement protein (innate immune)</td>
+      <td style="padding:10px 14px;">Tags synapses for microglial phagocytosis; normally mediates developmental pruning; aberrantly activated in early AD</td>
+      <td style="padding:10px 14px;">Aberrant synapse tagging &rarr; excessive microglial pruning &rarr; synapse loss &rarr; early memory impairment in AD and glaucoma</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- 6. WebGestalt workflow info-box (blue) -->
+<div class="info-box" style="border-left: 4px solid #1565c0; background: #e8f4fd; margin: 28px 0;">
+  <div class="info-box-title" style="color:#1565c0;">WebGestalt — Pathway Analysis Workflow</div>
+  <p style="margin: 6px 0 10px; font-size: 0.92rem; color: #555;">
+    <strong>WEB-based GEne SeT AnaLysis Toolkit</strong> &mdash;
+    <a href="http://www.webgestalt.org/" style="color:#1565c0;">http://www.webgestalt.org/</a>
+  </p>
+  <ol style="margin: 0 0 12px 18px; padding: 0; line-height: 1.9; color: #333; font-size: 0.93rem;">
+    <li><strong>Input your gene list</strong> — paste the list of GWAS-significant genes (e.g. 50 genes with p &lt; 5&times;10&sup8;) into WebGestalt.</li>
+    <li><strong>Select organism and database</strong> — choose <em>Homo sapiens</em> and your reference database (GO Biological Process, KEGG, Reactome, etc.).</li>
+    <li><strong>Choose enrichment method</strong> — Over-Representation Analysis (ORA) for a gene list, or Gene Set Enrichment Analysis (GSEA) for ranked lists.</li>
+    <li><strong>Run analysis</strong> — WebGestalt maps your genes to all known pathway gene sets and calculates which pathways are statistically over-represented (enriched) beyond chance.</li>
+    <li><strong>Interpret outputs</strong> — results show enriched pathways ranked by adjusted p-value (FDR). For AD GWAS genes, top outputs typically include: <em>immune response</em>, <em>complement activation</em>, <em>synaptic transmission</em>, <em>lipid metabolism</em>.</li>
+    <li><strong>Biological interpretation</strong> — enriched pathways reveal the <em>mechanisms</em> behind the GWAS hits, guiding mechanistic experiments and drug target identification.</li>
+  </ol>
+  <p style="margin: 0; font-size: 0.9rem; color: #1565c0; font-style: italic;">
+    Why this matters: GWAS alone tells you <em>where</em> in the genome risk lies; WebGestalt tells you <em>what</em> the risk genes are doing biologically.
+  </p>
+</div>
+
+<!-- Research models (supporting content) -->
+<h3 style="color:#8e24aa; margin: 28px 0 12px; font-size:1.1rem; letter-spacing:.03em;">Research Models Used in AD Research</h3>
+<div class="def-grid" style="grid-template-columns: repeat(2, 1fr);">
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">Transgenic Mouse Models</div>
+    <div class="def-body">Mice engineered with human <em>APP</em> mutations (e.g. 5xFAD, APP/PS1 lines) develop amyloid plaques and cognitive impairment, enabling in vivo mechanistic studies and drug testing.</div>
+  </div>
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">iPSC-Derived Neurons</div>
+    <div class="def-body">Induced pluripotent stem cells from AD patients are differentiated into neurons, providing human-relevant cellular models that retain patient-specific genetic backgrounds.</div>
+  </div>
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">Post-Mortem Brain Tissue</div>
+    <div class="def-body">Human brain tissue from AD patients (e.g. via brain banks) allows direct measurement of protein levels, gene expression, and pathological burden — the gold standard for validating findings.</div>
+  </div>
+  <div class="def-card" style="border-top: 3px solid #8e24aa;">
+    <div class="def-term">In Vivo PET Imaging</div>
+    <div class="def-body">Positron emission tomography with amyloid-binding radiotracers (e.g. florbetapir) enables non-invasive tracking of amyloid load in living patients over time — critical for clinical trials.</div>
+  </div>
+</div>
+
+<!-- 7. Exam trap box -->
+<div class="trap-box" style="margin: 28px 0;">
+  <div class="trap-box-title">Exam Traps &mdash; Do Not Fall for These</div>
+  <ul style="margin: 10px 0 0 0; padding-left: 20px; line-height: 1.9;">
+    <li>
+      <strong>GWAS identifies ASSOCIATION, not causation.</strong> A SNP being significantly more common in AD patients than healthy controls does not mean that SNP <em>causes</em> AD. Confounders, linkage disequilibrium, and population stratification can all produce associations. Always qualify with "associated with increased risk of."
+    </li>
+    <li>
+      <strong>C1QA is about synapse ELIMINATION, not inflammation.</strong> C1QA operates via the complement pathway to tag synapses for microglial pruning — this is a structural loss mechanism. Do not conflate it with IL-1&beta;, which is a soluble cytokine that causes inflammatory damage. Both involve microglia, but the downstream effect is different.
+    </li>
+    <li>
+      <strong>One mutation alone rarely causes Alzheimer's disease.</strong> Early-onset familial AD caused by single mutations in <em>APP</em>, <em>PSEN1</em>, or <em>PSEN2</em> is the exception, not the rule. The vast majority of AD cases are late-onset and polygenic — many variants each contributing a small effect, shaped by environmental factors.
+    </li>
+    <li>
+      <strong>GWAS uses blood/skin cells, not brain tissue.</strong> DNA is the same in every cell of the body — there is no need to sample neurons directly. This is what makes GWAS feasible at scale.
+    </li>
+  </ul>
+</div>
+
+<!-- 8. Essay answer guide -->
+<div class="answer-guide" style="margin: 28px 0; border-radius: 6px; overflow: hidden;">
+  <div style="background:#2e7d32; color:#fff; padding: 12px 18px; font-weight:700; font-size:1rem; letter-spacing:0.03em;">
+    Essay Answer Guide &mdash; "Discuss the Genetic Basis of a Neurodegenerative Disease"
+  </div>
+  <div style="background:#f1f8f2; padding: 18px 20px;">
+    <ol style="margin: 0; padding-left: 20px; line-height: 2; color: #333; font-size: 0.95rem;">
+      <li>
+        <strong>Identify the genetic approach used.</strong> Name GWAS explicitly. Explain what it is (comparison of SNP frequency between thousands of patients and controls), what data it produces, and why it is suited to a complex, polygenic disease like AD.
+      </li>
+      <li>
+        <strong>Name specific gene variants with their functions.</strong> Do not just list gene names — state what each gene product does. E.g. "NFKB1 encodes a transcription factor that drives inflammatory gene expression in microglia." Examiners reward mechanistic specificity.
+      </li>
+      <li>
+        <strong>Explain the biological pathway connecting genetic risk to disease.</strong> Walk through the chain: GWAS identifies complement and inflammatory pathway genes &rarr; C1QA aberrantly tags synapses &rarr; microglia prune those synapses &rarr; synapse loss &rarr; memory impairment. Connect the genetics to the clinical phenotype.
+      </li>
+      <li>
+        <strong>Discuss limitations clearly.</strong> (a) Association &ne; causation; (b) polygenic, multifactorial aetiology means no single gene explains AD; (c) GWAS finds common variants — rare variants with large effect (e.g. <em>PSEN1</em>) require sequencing approaches; (d) GWAS cannot identify causal variants within a locus without fine-mapping.
+      </li>
+      <li>
+        <strong>Mention bioinformatics tools used for pathway analysis.</strong> Reference WebGestalt or similar (GSEA, Enrichr) and explain <em>why</em> pathway analysis is the crucial step that bridges a list of gene names to biological understanding — it transforms statistical associations into mechanistic hypotheses.
+      </li>
+    </ol>
+    <p style="margin: 14px 0 0; padding: 10px 14px; background:#c8e6c9; border-radius:4px; font-size:0.9rem; color:#1b5e20;">
+      <strong>Top-mark tip:</strong> Structure your answer as Approach &rarr; Evidence &rarr; Mechanism &rarr; Limitations. Examiners want to see that you understand not just what the genes are, but how the research was done and what it can and cannot tell us.
+    </p>
+  </div>
+</div>

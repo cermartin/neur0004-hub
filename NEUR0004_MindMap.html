@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEUR0004 Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0f0f13;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  width: 100vw; height: 100vh;
+  color: #fff;
+  user-select: none;
+}
+
+#svg-wrap {
+  width: 100vw; height: 100vh;
+  cursor: grab;
+}
+#svg-wrap.dragging { cursor: grabbing; }
+svg { width: 100%; height: 100%; }
+
+/* edges */
+.edge-main { fill: none; stroke-linecap: round; }
+.edge-cross {
+  fill: none;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  pointer-events: visibleStroke;
+  opacity: 0;
+  transition: opacity 0.3s;
+  cursor: default;
+}
+.edge-cross.visible { opacity: 1; }
+
+/* nodes */
+.node { cursor: pointer; }
+.node .pill {
+  transition: filter 0.18s ease;
+  rx: 999; ry: 999;
+}
+.node:hover .pill { filter: brightness(1.25) drop-shadow(0 0 10px currentColor); }
+.node .label {
+  font-family: 'DM Sans', sans-serif;
+  fill: #fff;
+  pointer-events: none;
+  dominant-baseline: middle;
+  text-anchor: middle;
+}
+.node .label.lv-central {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+}
+.node .label.lv-branch {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 10.5px;
+}
+.node .label.lv-child { font-size: 10px; font-weight: 500; }
+
+/* cross-link toggle */
+#cross-toggle {
+  position: fixed;
+  top: 18px; left: 18px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.15s, color 0.15s;
+  z-index: 50;
+  display: flex; align-items: center; gap: 8px;
+}
+#cross-toggle:hover { background: rgba(255,255,255,0.1); color: #fff; }
+#cross-toggle .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  flex-shrink: 0;
+}
+#cross-toggle.active .dot { background: #fbbf24; }
+#cross-toggle.active { color: #fff; border-color: rgba(251,191,36,0.4); }
+
+/* sidebar */
+#sidebar {
+  position: fixed;
+  top: 0; right: 0;
+  width: 400px; height: 100vh;
+  background: #14141e;
+  border-left: 3px solid #fff;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+  z-index: 200;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+#sidebar.open { transform: translateX(0); }
+
+#sb-header {
+  padding: 22px 22px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  flex-shrink: 0;
+  position: relative;
+}
+#sb-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+  margin-bottom: 3px;
+  padding-right: 36px;
+}
+#sb-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+#sb-connections {
+  margin-top: 10px;
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.sb-conn-chip {
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid;
+  opacity: 0.75;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s;
+}
+.sb-conn-chip:hover { opacity: 1; }
+.sb-conn-chip.active { opacity: 1; background: rgba(255,255,255,0.08); }
+
+/* link explanation callout */
+#sb-link-explain {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border-left: 3px solid #fbbf24;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(255,255,255,0.72);
+  display: none;
+}
+#sb-link-explain.visible { display: block; }
+#sb-link-explain .link-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: #fbbf24;
+  margin-bottom: 4px; display: block;
+}
+#sb-link-explain .link-nodes {
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 5px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+#sb-link-explain .link-node-pill {
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid;
+  font-size: 9.5px;
+}
+
+/* SVG tooltip */
+#map-tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: #1e1e2e;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255,255,255,0.82);
+  max-width: 260px;
+  z-index: 300;
+  display: none;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+}
+#map-tooltip .tt-nodes {
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 4px;
+  display: flex; align-items: center; gap: 5px;
+}
+#map-tooltip .tt-pill {
+  padding: 1px 7px; border-radius: 99px;
+  border: 1px solid; font-size: 9.5px;
+}
+#sb-close {
+  position: absolute;
+  top: 14px; right: 14px;
+  background: rgba(255,255,255,0.05);
+  border: none; color: rgba(255,255,255,0.4);
+  cursor: pointer; border-radius: 7px;
+  width: 30px; height: 30px;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, color .15s;
+}
+#sb-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+#sb-body {
+  padding: 18px 22px 24px;
+  overflow-y: auto; flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.12) transparent;
+}
+#sb-body::-webkit-scrollbar { width: 3px; }
+#sb-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+.sb-explain {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: rgba(255,255,255,0.78);
+  margin-bottom: 18px;
+}
+.sb-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 8px;
+}
+.sb-bullets { list-style: none; margin-bottom: 18px; }
+.sb-bullets li {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(255,255,255,0.72);
+  padding: 4px 0 4px 15px;
+  position: relative;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.sb-bullets li::before {
+  content: '▸';
+  position: absolute; left: 0;
+  font-size: 9px; top: 7px;
+  opacity: 0.4;
+}
+.sb-box {
+  border-radius: 8px; padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 12.5px; line-height: 1.55;
+}
+.sb-box-lbl {
+  font-family: 'Syne', sans-serif;
+  font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  margin-bottom: 5px; display: block;
+}
+.sb-box.example {
+  background: rgba(29,185,84,.07);
+  border-left: 3px solid #1db954;
+  color: rgba(255,255,255,.72);
+}
+.sb-box.example .sb-box-lbl { color: #1db954; }
+.sb-box.trap {
+  background: rgba(251,191,36,.07);
+  border-left: 3px solid #fbbf24;
+  color: rgba(255,255,255,.72);
+}
+.sb-box.trap .sb-box-lbl { color: #fbbf24; }
+
+/* hint */
+#hint {
+  position: fixed; bottom: 18px; left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px; padding: 7px 16px;
+  font-size: 11.5px; color: rgba(255,255,255,.3);
+  pointer-events: none;
+  transition: opacity .6s;
+}
+
+@media (max-width: 500px) { #sidebar { width: 100vw; } }
+</style>
+</head>
+<body>
+
+<div id="svg-wrap"><svg id="mm"></svg></div>
+
+<button id="cross-toggle"><span class="dot"></span>Cross-block connections</button>
+
+<div id="sidebar">
+  <div id="sb-header">
+    <div id="sb-title"></div>
+    <div id="sb-sub"></div>
+    <div id="sb-connections"></div>
+    <div id="sb-link-explain">
+      <span class="link-label">Why they connect</span>
+      <div class="link-nodes" id="sb-link-nodes"></div>
+      <span id="sb-link-text"></span>
+    </div>
+    <button id="sb-close">✕</button>
+  </div>
+  <div id="sb-body"></div>
+</div>
+
+<div id="map-tooltip">
+  <div class="tt-nodes" id="tt-nodes"></div>
+  <span id="tt-text"></span>
+</div>
+
+<div id="hint">Scroll to zoom · Drag to pan · Click a node · Hover cross-links</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════
+const C = { b1:'#2563eb', b2:'#8e24aa', b3:'#f57c00', b4:'#e53935', b5:'#1db954' };
+
+const NODES = [
+  { id:'central', lv:'central', color:'#ffffff', w:124, h:50, label:'NEUR0004',
+    sb:{ title:'NEUR0004 — Introduction to Neuroscience', sub:'UCL · Level 4 · 15 Credits',
+      explain:'A Level 4 UCL module across Terms 1+2. Five blocks span experimental methodology, disease biology, neuroscience history, psychiatry/genetics, and evolutionary neurobiology.',
+      bullets:['15 credits, T1+T2, Level 4, UCL','70% end-of-year 2h exam (Part A: scenario+data, Part B: essay)','30% in-course (5 summative + 1 formative)'] }},
+
+  // ── B1 branch
+  { id:'b1', lv:'branch', color:C.b1, parent:'central', w:142, h:46, label:'Block 1\nExp. Design & Stats',
+    sb:{ title:'Block 1 — Experimental Design & Statistics', sub:'Methods · Hypothesis · Analysis',
+      explain:'Foundations of scientific methodology in neuroscience — from forming falsifiable hypotheses to choosing the right statistical test and avoiding common errors.',
+      bullets:['Linear vs circular models of science','H0/H1 hypothesis testing + falsifiability','T-tests, ANOVA, p-values','NC3Rs: Replace / Reduce / Refine'] }},
+
+  { id:'b1c1', lv:'child', color:C.b1, parent:'b1', w:128, h:34, label:'Scientific Method',
+    sb:{ title:'Scientific Method', sub:'Block 1',
+      explain:'Two valid models of science: the linear model follows a fixed question-to-answer path; the circular model is iterative — each result generates new hypotheses. The circular model better reflects real research.',
+      bullets:['Linear: question → H0/H1 → falsify → collect → interpret → answer','Circular: results pose new questions (iterative)','No absolute proof or truth in science','All hypotheses must be falsifiable'],
+      example:'A reaction time study where the circular model refined the hypothesis each week as results revealed unexpected patterns.',
+      trap:'Circular ≠ unscientific. It is MORE realistic than linear — don\'t confuse iterative with invalid.' }},
+
+  { id:'b1c2', lv:'child', color:C.b1, parent:'b1', w:140, h:34, label:'Hypothesis & Design',
+    sb:{ title:'Hypothesis & Design', sub:'Block 1',
+      explain:'A valid hypothesis must be falsifiable. Design choices — randomised, matched pair, factorial — each control for confounders differently and determine which statistical tests apply.',
+      bullets:['H0 (null) vs H1 (alternative) — both falsifiable','Randomised / Matched Pair / Factorial designs','NC3Rs: Replace, Reduce, Refine in animal studies','Power analysis sets required sample size'],
+      example:'Factorial design tests caffeine AND time-of-day simultaneously, revealing interaction effects invisible to single-factor designs.',
+      trap:'Power analysis must be done BEFORE data collection. Post-hoc power calculations are not valid.' }},
+
+  { id:'b1c3', lv:'child', color:C.b1, parent:'b1', w:120, h:34, label:'Common Errors',
+    sb:{ title:'Common Statistical Errors', sub:'Block 1',
+      explain:'Statistical errors invalidate studies. P-hacking, pseudo-replication, and data dredging are epidemic in neuroscience — each inflates false positive rates.',
+      bullets:['P-hacking: running tests until P<0.05 without prior hypothesis','Data dredging: large dataset + many tests + no hypothesis','Pseudo-replication: non-independent observations treated as independent','Data trawling: repeating experiments without correction'],
+      example:'Recording 10 neurons from 1 rat: the rat is n=1. Treating each neuron as independent gives you n=10 fraudulently.',
+      trap:'Run 20 tests → expect ~1 significant by chance alone. Always correct for multiple comparisons.' }},
+
+  { id:'b1c4', lv:'child', color:C.b1, parent:'b1', w:96, h:34, label:'T-test',
+    sb:{ title:'T-test', sub:'Block 1',
+      explain:'The t-test measures signal (group difference) relative to noise (within-group variability). A low p-value means the difference is unlikely to be random — not that it is causal.',
+      bullets:['t = Signal ÷ Noise (group diff ÷ within-group SD)','P<0.05: <5% chance result is random','Paired: same subjects at two time points','Unpaired: two independent groups'],
+      example:'Morning vs evening reaction time on the same students → paired t-test (repeated measures).',
+      trap:'P<0.05 does NOT prove causation. It only indicates statistical improbability under H0.' }},
+
+  { id:'b1c5', lv:'child', color:C.b1, parent:'b1', w:96, h:34, label:'ANOVA',
+    sb:{ title:'ANOVA', sub:'Block 1',
+      explain:'Analysis of Variance extends t-tests to 3+ groups or multiple factors. It controls the overall false positive rate that multiple pairwise t-tests would inflate.',
+      bullets:['ANalysis Of VAriance — 3+ groups simultaneously','One-way: 1 factor; Two-way: 2 factors + interaction','Repeated measures: same subjects across conditions','Post-hoc tests then identify WHICH groups differ'],
+      example:'Caffeine × time-of-day RT study → two-way ANOVA reveals main effects and their interaction.',
+      trap:'Running 3 separate t-tests instead of ANOVA inflates false positive rate from 5% to ~14%.' }},
+
+  // ── B2 branch
+  { id:'b2', lv:'branch', color:C.b2, parent:'central', w:142, h:46, label:"Block 2\nAlzheimer's Disease",
+    sb:{ title:"Block 2 — Alzheimer's Disease", sub:'Pathology · GWAS · Genetics',
+      explain:"Alzheimer's Disease is the leading cause of dementia. This block covers its molecular pathology, how GWAS identifies genetic risk variants, and how pathway tools interpret those findings.",
+      bullets:['Amyloid-β plaques + tau tangles: hallmarks of AD','GWAS identifies SNPs associated with disease risk','Key genes: NFKB1, IL1B, C1QA','WebGestalt maps genes → biological pathways'] }},
+
+  { id:'b2c1', lv:'child', color:C.b2, parent:'b2', w:108, h:34, label:'AD Pathology',
+    sb:{ title:'AD Pathology', sub:'Block 2',
+      explain:"AD is characterised by extracellular amyloid-β plaques and intracellular tau tangles. These disrupt synaptic signalling and eventually cause widespread neuronal death — beginning in hippocampus and entorhinal cortex.",
+      bullets:['Amyloid-β (Aβ) plaques — extracellular aggregates','Neurofibrillary tau tangles — intracellular microtubule collapse','Neuroinflammation: microglia + astrocyte activation','Progressive, multifactorial, no single cause'],
+      example:'PET imaging detects amyloid burden years before symptoms — enabling pre-symptomatic clinical trials.',
+      trap:'One mutation rarely causes AD. Most is polygenic — many small-effect variants acting together.' }},
+
+  { id:'b2c2', lv:'child', color:C.b2, parent:'b2', w:96, h:34, label:'GWAS',
+    sb:{ title:'GWAS', sub:'Block 2',
+      explain:'Genome-Wide Association Studies compare genome sequences of thousands of patients vs controls to find SNPs over-represented in patients. DNA from any cell (blood, skin) is used — it is identical across the body.',
+      bullets:['Scan millions of SNPs across entire genome','Blood/skin cells used — DNA same in all cells','Finds statistical associations, not causes','Needs massive sample sizes for power'],
+      example:'CLU and CR1 variants identified as late-onset AD risk factors in 100,000+ participant meta-analyses.',
+      trap:'GWAS = ASSOCIATION, never causation. A more common SNP ≠ the cause of disease.' }},
+
+  { id:'b2c3', lv:'child', color:C.b2, parent:'b2', w:108, h:34, label:'Key AD Genes',
+    sb:{ title:'Key AD Genes', sub:'Block 2',
+      explain:'Three GWAS-identified genes represent distinct biological mechanisms in AD — transcriptional inflammation control, cytokine signalling, and complement-mediated synapse pruning.',
+      bullets:['NFKB1: transcription factor → drives neuroinflammatory gene expression','IL1B: pro-inflammatory cytokine → glial activation + synaptic dysfunction','C1QA: complement tag → aberrant synapse pruning by microglia'],
+      example:"C1QA normally prunes synapses in development. In AD it wrongly tags healthy synapses — microglia prune them → memory loss.",
+      trap:'C1QA = SYNAPSE PRUNING (complement). IL1B = NEUROINFLAMMATION (cytokine). Do not conflate these mechanisms.' }},
+
+  { id:'b2c4', lv:'child', color:C.b2, parent:'b2', w:114, h:34, label:'WebGestalt',
+    sb:{ title:'WebGestalt', sub:'Block 2',
+      explain:'WEB-based GEne SeT AnaLysis Toolkit. Input a list of GWAS genes → output enriched biological pathways. Translates statistical genetic hits into biological meaning.',
+      bullets:['Input: GWAS gene list → Output: enriched pathways','Over-representation analysis vs background genome','Gene ontology terms, KEGG pathways, disease categories','Bridges genetics → cell biology'],
+      example:"50 AD GWAS genes → WebGestalt top pathways: complement cascade, innate immune response, synaptic transmission." }},
+
+  // ── B3 branch
+  { id:'b3', lv:'branch', color:C.b3, parent:'central', w:150, h:46, label:'Block 3\nHistory of Neuroscience',
+    sb:{ title:'Block 3 — History of Neuroscience', sub:'Timeline · Memory · Bioelectricity',
+      explain:'From ventricle theory to silicon probes — this block traces how our understanding of brain function emerged through clinical cases, animal experiments, and electrophysiological technique.',
+      bullets:['Willis: brain tissue not ventricles','H.M. and Clive Wearing define memory types','Galvani → Hodgkin & Huxley: bioelectricity','Kluver-Bucy: amygdala in emotion+memory'] }},
+
+  { id:'b3c1', lv:'child', color:C.b3, parent:'b3', w:118, h:34, label:'Brain History',
+    sb:{ title:'History of Brain Science', sub:'Block 3',
+      explain:'Understanding of the brain evolved from humour theory (function in ventricles) to cortical localisation (function in specific brain regions). Phrenology was a pseudoscientific detour.',
+      bullets:['Antiquity: thought in ventricles + four humours','Willis (17th C): brain TISSUE matters; bigger cortex = smarter','Phrenology (19th C): skull bumps reveal personality — PSEUDOSCIENCE','Fritsch & Hitzig: electrical stimulation maps motor cortex in dogs'],
+      example:"Willis injected wax into ventricles to model the brain. The model's failure led him to conclude the tissue, not the cavity, was responsible.",
+      trap:'Phrenology ≠ cortical localisation. One is pseudoscience (skull bumps), the other is evidence-based neuroscience (electrical stimulation, lesion studies). Never conflate.' }},
+
+  { id:'b3c2', lv:'child', color:C.b3, parent:'b3', w:104, h:34, label:'H.M. Case',
+    sb:{ title:'H.M. (Henry Molaison)', sub:'Block 3',
+      explain:'Bilateral medial temporal lobe removal (1953) cured H.M.\'s epilepsy but destroyed his ability to form new episodic memories. The most-studied patient in neuroscience history. Proved the hippocampus is essential for episodic memory consolidation.',
+      bullets:['Bilateral temporal lobe removal → dense anterograde amnesia','Cannot form new episodic memories','PRESERVED: STM, procedural/motor learning, language, priming, conditioning'],
+      example:"Improved at mirror tracing daily with NO memory of ever doing it — dissociating motor learning from episodic memory.",
+      trap:'H.M. lost EPISODIC memory. Procedural memory (skills) and STM intact. Hippocampus NOT needed for either of those.' }},
+
+  { id:'b3c3', lv:'child', color:C.b3, parent:'b3', w:120, h:34, label:'Clive Wearing',
+    sb:{ title:'Clive Wearing', sub:'Block 3',
+      explain:"British conductor. Herpes encephalitis (1985) destroyed his hippocampus giving him the densest amnesia on record. His conscious window is seconds wide — he perpetually believes he has just woken up.",
+      bullets:['Herpes simplex encephalitis → bilateral hippocampal damage','Writes "now awake for the first time" repeatedly, every few minutes','Shows memory is inseparable from conscious continuity','Semantic memory preserved (knows wife, can play piano)'] }},
+
+  { id:'b3c4', lv:'child', color:C.b3, parent:'b3', w:120, h:34, label:'Memory Types',
+    sb:{ title:'Memory Systems', sub:'Block 3',
+      explain:'Memory is not unitary. H.M.\'s case dissociated multiple systems supported by distinct neural structures — especially showing the hippocampus is specifically needed only for episodic consolidation.',
+      bullets:['Episodic: autobiographical events — LOST in H.M.','Semantic: general knowledge — mostly preserved','Procedural/motor: skills — PRESERVED','Short-term/working: immediate — PRESERVED','Priming: implicit facilitation — PRESERVED'],
+      trap:'Hippocampus is NOT needed for procedural memory, STM, or priming. Only episodic (long-term declarative) consolidation requires it.' }},
+
+  { id:'b3c5', lv:'child', color:C.b3, parent:'b3', w:120, h:34, label:'Kluver-Bucy',
+    sb:{ title:'Kluver-Bucy Syndrome', sub:'Block 3',
+      explain:'Bilateral temporal lobectomy in rhesus monkeys produced a striking 6-symptom syndrome implicating the amygdala and hippocampus in both emotional regulation and memory.',
+      bullets:['Temporal lobectomy in monkeys (Kluver & Bucy 1937/38)','6 symptoms: Docility, Hypo-emotionality, Hyper-sexuality','Also: Visual agnosia, Hyper-orality, Amnesia','Implicates amygdala + hippocampus in emotion AND memory'],
+      trap:'Kluver-Bucy = TEMPORAL lobe. Frontal lobe syndromes (Phineas Gage) → personality/impulse control. Don\'t confuse.' }},
+
+  { id:'b3c6', lv:'child', color:C.b3, parent:'b3', w:118, h:34, label:'Bioelectricity',
+    sb:{ title:'History of Bioelectricity', sub:'Block 3',
+      explain:'From Galvani\'s frog legs to Hodgkin & Huxley\'s Nobel-winning voltage clamp experiments, each technique advance gave us a deeper view of how neurons signal.',
+      bullets:['Galvani: frog leg + two metals → bioelectricity; frog = electrolyte (not the conductor)','Hodgkin & Huxley: squid giant axon + voltage clamp → Na⁺/K⁺ currents, Nobel 1963','Tetrodes: spike sorting but uncertain location','Silicon probes: precise location + many neurons at once','Extracellular AP appears INVERTED (outside goes negative on depolarisation)'] }},
+
+  // ── B4 branch
+  { id:'b4', lv:'branch', color:C.b4, parent:'central', w:150, h:46, label:'Block 4\nSchizophrenia & ASD',
+    sb:{ title:'Block 4 — Schizophrenia & ASD', sub:'Psychiatry · Genetics · Modelling',
+      explain:'Two neurodevelopmental disorders with strong genetic architecture but no single causative gene. Both involve synaptic abnormalities and challenge simple aetiological models.',
+      bullets:['SCZ: dopamine (D2) + glutamate (NMDA) hypotheses','ASD: DSM-5 diad, syndromic forms, polygenic complexity','iPSC + SFARI for ASD modelling','GWAS links both to synaptic gene variants'] }},
+
+  { id:'b4c1', lv:'child', color:C.b4, parent:'b4', w:120, h:34, label:'SCZ Overview',
+    sb:{ title:'Schizophrenia Overview', sub:'Block 4',
+      explain:'Schizophrenia affects ~1% of the population with a mean illness duration of 15 years. Symptoms divide into three categories: positive (added), negative (removed), and cognitive.',
+      bullets:['Positive: hallucinations, delusions, disorganised speech','Negative: alogia, flat affect, avolition, anhedonia','Cognitive: working memory, attention, executive function deficits','DSM-V: 1% prevalence, 5-10% lifetime suicide rate'],
+      trap:'Positive = ADDED behaviours. Negative = REMOVED/REDUCED. Students constantly reverse these.' }},
+
+  { id:'b4c2', lv:'child', color:C.b4, parent:'b4', w:148, h:34, label:'Dopamine Hypothesis',
+    sb:{ title:'Dopamine Hypothesis (SCZ)', sub:'Block 4',
+      explain:'Excess D2 receptor activity disrupts salience processing — the brain cannot filter important from unimportant stimuli, causing random stimuli to feel meaningful (hallucinations/delusions).',
+      bullets:['Excess D2 activity → impaired salience assignment','D2 blockers (antipsychotics) reduce positive symptoms','GWAS: DRD2 variants in SCZ patients','Does NOT explain negative or cognitive symptoms well'],
+      example:'Chlorpromazine discovered accidentally (1950s anaesthetic adjunct) → became first antipsychotic when it reduced psychosis.',
+      trap:'Dopamine hypothesis explains POSITIVE symptoms only. Negative symptoms and cognitive deficits remain poorly explained — a major limitation of the model.' }},
+
+  { id:'b4c3', lv:'child', color:C.b4, parent:'b4', w:150, h:34, label:'Glutamate Hypothesis',
+    sb:{ title:'Glutamate Hypothesis (SCZ)', sub:'Block 4',
+      explain:'Fewer dendritic spines → fewer synapses → reduced NMDA receptor signalling disrupts cortical excitatory circuits. Ketamine evidence strongly supports this.',
+      bullets:['Fewer dendritic spines → fewer synapses → reduced NMDA signalling','NMDA receptors: glutamate-gated, critical for synaptic plasticity','GWAS hits include synaptic scaffolding and glutamate receptor genes'],
+      example:'Ketamine (NMDA blocker) induces BOTH positive AND negative symptoms in healthy volunteers — better accounts for full SCZ syndrome than dopamine alone.',
+      trap:'SCZ has FEWER spines. ASD may have MORE (defective pruning). Opposite synaptic pathologies — a favourite exam trick.' }},
+
+  { id:'b4c4', lv:'child', color:C.b4, parent:'b4', w:132, h:34, label:'ASD Core Features',
+    sb:{ title:'ASD Core Features (DSM-5)', sub:'Block 4',
+      explain:"DSM-5 (2013) replaced the triad with a diad, removed Asperger's as a separate category, and dropped language impairment from core criteria. Twin concordance confirms strong heritability.",
+      bullets:['DSM-5 DIAD: 1) Social communication deficits; 2) Restricted/repetitive behaviours','Asperger syndrome removed from DSM-5','Language impairment NOT a core criterion in DSM-5','Twin concordance: 80-90% identical, 10-20% fraternal'],
+      trap:'Language delay is NOT a core ASD criterion in DSM-5. Frequently cited incorrectly.' }},
+
+  { id:'b4c5', lv:'child', color:C.b4, parent:'b4', w:122, h:34, label:'ASD Syndromic',
+    sb:{ title:'Syndromic Forms of ASD', sub:'Block 4',
+      explain:'Rare monogenic mutations cause a minority of ASD cases as syndromic forms — valuable for mechanistic study because a single gene disruption is causally clear.',
+      bullets:['Rett: MECP2 (X-linked) — methylated DNA binding — ~80% autistic','Tuberous sclerosis: TSC1/TSC2 — mTOR pathway inhibition — ~40% autistic','Fragile X: FMR1 repeat — synaptic protein synthesis dysregulation — ~30% autistic'],
+      trap:'Monogenic syndromic forms are exceptions. Most ASD has no single identified gene. Never generalise from syndromic to idiopathic.' }},
+
+  { id:'b4c6', lv:'child', color:C.b4, parent:'b4', w:120, h:34, label:'ASD Genetics',
+    sb:{ title:'ASD Genetics Summary', sub:'Block 4',
+      explain:'ASD is highly heritable but enormously genetically complex. ~20 large-effect rare mutations explain ~15-20% of cases; the remaining 80%+ involve hundreds of yet-undiscovered small-effect variants.',
+      bullets:['~20 rare large-effect mutations → 15-20% of all ASDs','No single mutation >1% of cases','No mutation is ASD-specific — same variant, different disorders','Estimated 100s more genes to be found'],
+      example:'SHANK3 deletion → Phelan-McDermid syndrome + ASD. iPSCs used to model neuronal phenotypes from patient cells.' }},
+
+  { id:'b4c7', lv:'child', color:C.b4, parent:'b4', w:118, h:34, label:'ASD Modelling',
+    sb:{ title:'Modelling ASD', sub:'Block 4',
+      explain:'Multiple levels of modelling are used — curated databases, patient-derived neurons (iPSC), and standardised animal behaviour assays — to validate genetic findings.',
+      bullets:['SFARI database: curated ASD genes with Gene Score (1-3) + Eagle Score','iPSC: Yamanaka factors (OCT4/SOX2/KLF4/MYC) → skin → neurons','Elevated plus maze (anxiety), 3-chamber social test (sociability)','Social Dance: ML-based automated mouse behaviour analysis'] }},
+
+  // ── B5 branch
+  { id:'b5', lv:'branch', color:C.b5, parent:'central', w:138, h:46, label:'Block 5\nEvolution of NS',
+    sb:{ title:'Block 5 — Evolution of Nervous System', sub:'Phylogenetics · Ion Channels · Energy',
+      explain:'How did nervous systems arise? This block traces evolution from single-celled decision-makers through the emergence of ion channels, to the energetically extreme human brain.',
+      bullets:["Darwin's principles applied to neural evolution",'Ion channels: K⁺ (oldest) → Ca²⁺ → Na⁺ (newest)','Brain: 20% energy, 2% mass — massive selective pressure','Sparse coding: energy-efficient neural computation'] }},
+
+  { id:'b5c1', lv:'child', color:C.b5, parent:'b5', w:134, h:34, label:'Darwin & Mutations',
+    sb:{ title:'Darwin & Mutations', sub:'Block 5',
+      explain:"Darwin's four principles apply directly to nervous system evolution. Three mutation types provide raw variation: DNA-level changes, recombination (gene duplication), and epigenetic modifications.",
+      bullets:["Darwin: Variation, Common ancestor, Gradual change, Natural selection",'Mutation: DNA-level SNPs / Recombination (gene duplication) / Epigenetic','Each human: ~3.5M SNPs, ~100 gene disruptions, ~100 new mutations at conception'],
+      example:'Dutch Hunger Winter (1944-45): epigenetic changes from famine persisted for multiple generations — transgenerational inheritance.',
+      trap:'Genetic drift ≠ neutral random changes. Drift = ADAPTIVE mutations increasing in frequency via selection. Separate from neutral/random drift.' }},
+
+  { id:'b5c2', lv:'child', color:C.b5, parent:'b5', w:114, h:34, label:'Phylogenetics',
+    sb:{ title:'Phylogenetics & NS Origins', sub:'Block 5',
+      explain:'Phylogenetic trees reconstruct evolutionary history. The origin of the nervous system is actively debated — the main candidates are sponges (no NS but signalling molecules) and ctenophores (possible independent evolution).',
+      bullets:['Phylogenetic trees: descent from common ancestors','Parsimony: fewest changes = most likely tree','First NS: sponges (Porifera) vs ctenophores (comb jellies) — unresolved','Different genomic methods give different answers'],
+      example:'Ctenophores may have evolved a NS independently from all other nervous systems — convergent neural evolution.' }},
+
+  { id:'b5c3', lv:'child', color:C.b5, parent:'b5', w:132, h:42, label:'Decision-Making\nWithout NS',
+    sb:{ title:'Decision-Making Without a NS', sub:'Block 5',
+      explain:'Single-celled organisms are sophisticated decision-makers. They use ion channels and chemical gradients — tools that predate neurons — to sense, remember, and respond to their environment.',
+      bullets:['E. coli: 5 chemoreceptors, methylation memory, glucose-seeking; enters growth mode if environment bad','Paramecium: Ca²⁺ touch → random escape direction (unpredictable)','C. elegans: 302 neurons, fully mapped connectome, ~7000 synapses'],
+      trap:'Bigger brain ≠ smarter. Brain size scales with body size, not intelligence. Relative size + connectivity matter more.' }},
+
+  { id:'b5c4', lv:'child', color:C.b5, parent:'b5', w:122, h:42, label:'Ion Channel\nEvolution',
+    sb:{ title:'Ion Channel Evolution', sub:'Block 5',
+      explain:'The three main ion channel families evolved sequentially over billions of years through gene duplication. Each enabled new cellular capabilities. All share ancestral structural homology.',
+      bullets:['K⁺: prokaryotes — OLDEST — resting membrane potential','Ca²⁺: eukaryotes — MIDDLE — Paramecium escape, intracellular signalling','Na⁺: bilaterians — NEWEST — fast action potentials','All arose via gene duplication + structural modification'],
+      example:'K⁺ channels in bacteria share recognisable structural homology with human K⁺ channels — conserved ~2 billion years.',
+      trap:'K⁺ = OLDEST. Na⁺ = NEWEST. This is the most commonly reversed fact in this module.' }},
+
+  { id:'b5c5', lv:'child', color:C.b5, parent:'b5', w:114, h:34, label:'Brain Energy',
+    sb:{ title:'Brain Energy Costs', sub:'Block 5',
+      explain:"The brain's disproportionate energy cost drove evolution of efficient coding. 20% of BMR from 2% of body mass. Every spike costs ATP — driving selection for sparse, efficient codes.",
+      bullets:['Human brain: 20% BMR but 2% body mass','Fly retina alone: 8% RMR','Blood NOT redirected from brain during exercise','1 bit = decision between 2 equally likely options','H = log₂(M) — information rate in bits/s','Sparse coding: fewer spikes = more bits per ATP','3Na⁺/2K⁺ pump: 1 ATP/cycle; spiking ≈ 20% of brain energy'],
+      trap:'Sparse coding = FEWER spikes = MORE efficient. Counterintuitive but correct: well-timed rare spikes carry more info per ATP than constant firing.' }},
+
+  { id:'b5c6', lv:'child', color:C.b5, parent:'b5', w:132, h:42, label:'Neural Design\nPrinciples',
+    sb:{ title:'Neural Design Principles', sub:'Block 5',
+      explain:"Evolutionary selection on a costly system produced six design principles observable across all nervous systems. These aren't guidelines — they're evolved constraints.",
+      bullets:['Process only what is needed for behaviour','Lose/reduce circuits not in use','Send only needed info at lowest acceptable rate','Avoid redundant/predictable information','Minimise wire length + axon diameter'],
+      example:"Fly compound eye: sacrifices spatial resolution for extreme temporal resolution — exactly the trade-off predicted by energy constraints and prey/predator dynamics." }},
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CROSS-BLOCK CONNECTIONS
+// Each entry: { source, target, label, color }
+// These are the genuine thematic/mechanistic links across blocks
+// ─────────────────────────────────────────────────────────────────────────────
+const CROSS_LINKS = [
+  // GWAS method shared: B1 stats ↔ B2 GWAS ↔ B4 genetics
+  { s:'b1c2', t:'b2c2', label:'GWAS uses statistical association (same P-value logic)', color:'#a78bfa' },
+  { s:'b2c2', t:'b4c2', label:'GWAS identifies DRD2 variants in SCZ (same GWAS method)', color:'#a78bfa' },
+  { s:'b2c2', t:'b4c6', label:'GWAS method identical for AD and ASD genetics', color:'#a78bfa' },
+
+  // Pseudo-replication / statistics ↔ neuron recording (B1 ↔ B3)
+  { s:'b1c3', t:'b3c6', label:'Recording 10 neurons from 1 rat = pseudo-replication (B1 example uses neuron recording)', color:'#fb923c' },
+
+  // Ion channels link B3 bioelectricity ↔ B5 evolution
+  { s:'b3c6', t:'b5c4', label:'Na⁺/K⁺ channels discovered by Hodgkin & Huxley; same channels evolved in bilaterians (B5)', color:'#34d399' },
+
+  // Decision without NS / C. elegans ↔ B3 memory (simple organisms + memory)
+  { s:'b5c3', t:'b3c4', label:"E. coli has methylation-based 'memory' — precursor to memory systems studied in B3", color:'#38bdf8' },
+
+  // Synapse pruning: B2 C1QA (AD) ↔ B4 glutamate (SCZ fewer spines) ↔ B4 ASD (more spines)
+  { s:'b2c3', t:'b4c3', label:'C1QA aberrant pruning (AD) vs fewer spines in SCZ — both synaptic pathology', color:'#f472b6' },
+  { s:'b4c3', t:'b4c5', label:'SCZ: fewer spines (over-pruned). ASD/Fragile X: more spines (under-pruned). Opposite.', color:'#f472b6' },
+
+  // iPSC modelling: B4 modelling ↔ B2 pathology (same technique used for AD and ASD)
+  { s:'b4c7', t:'b2c4', label:'iPSC modelling used for ASD (B4); same approach applied to AD gene discovery pipeline (B2)', color:'#fbbf24' },
+
+  // Energy/sparse coding ↔ experimental design (measuring neural activity efficiently)
+  { s:'b5c5', t:'b1c3', label:'Sparse coding (B5): fewer spikes. Recording 10 neurons from 1 rat is pseudo-replication (B1) — energy of recording matters', color:'#818cf8' },
+
+  // Darwin mutation types ↔ B2 AD genetics (epigenetic / SNP same concepts)
+  { s:'b5c1', t:'b2c2', label:'SNPs and gene variants in GWAS (B2) are exactly the mutations Darwin described (B5)', color:'#a78bfa' },
+  { s:'b5c1', t:'b4c5', label:'Epigenetic mutations (B5) link to MECP2 (Rett, binds methylated DNA) in B4 syndromic ASD', color:'#a78bfa' },
+
+  // Kluver-Bucy temporal lobe ↔ H.M. temporal lobe — same region
+  { s:'b3c5', t:'b3c2', label:'Both Kluver-Bucy and H.M. involve medial temporal lobe / hippocampus lesions', color:'#f97316' },
+
+  // Memory (B3) ↔ AD pathology (B2) — AD destroys episodic memory via hippocampus
+  { s:'b2c1', t:'b3c4', label:"AD begins in hippocampus/entorhinal cortex → first symptom is episodic memory loss (B3 memory types)", color:'#c084fc' },
+
+  // Neural design principles (B5) ↔ experimental design NC3Rs (B1)
+  { s:'b5c6', t:'b1c2', label:'Neural design: reduce what you don\'t use. NC3Rs (B1): reduce animals used. Same efficiency principle.', color:'#6ee7b7' },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SETUP — all rendering happens inside init()
+// ─────────────────────────────────────────────────────────────────────────────
+const nodeMap = {};
+NODES.forEach(n => {
+  nodeMap[n.id] = n;
+  if (n.id === 'central') { n.group = 0; return; }
+  const root = n.id.match(/^(b\d)/)?.[1];
+  n.group = root ? parseInt(root[1]) : 0;
+});
+
+const W = () => window.innerWidth;
+const H = () => window.innerHeight;
+const BRANCH_ANGLES_DEG = { b1: 270, b2: 342, b3: 54, b4: 126, b5: 198 };
+function rad(d) { return d * Math.PI / 180; }
+
+function getBranchColor(id) {
+  const m = id?.match(/^(b\d)/)?.[1];
+  return m ? C[m] : '#fff';
+}
+function bezierPath(x1, y1, x2, y2) {
+  const mx = (x1+x2)/2;
+  return `M${x1},${y1} C${x1+(mx-x1)*.55},${y1} ${x2-(mx-x2)*.55},${y2} ${x2},${y2}`;
+}
+function wrapLines(text, maxCh) {
+  return text.split('\n').flatMap(line => {
+    if (line.length <= maxCh) return [line];
+    const words = line.split(' '); let cur = '';
+    const result = [];
+    words.forEach(w => {
+      const test = cur ? cur+' '+w : w;
+      if (test.length <= maxCh) { cur = test; }
+      else { if (cur) result.push(cur); cur = w; }
+    });
+    if (cur) result.push(cur);
+    return result;
+  });
+}
+
+// ── sidebar helpers (no D3 dependency)
+function escH(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+let simNodes, simulation, showCross = false;
+let treeEdgePaths, crossPaths, nodeGroups; // set in init
+
+function updateCrossEdges() {
+  if (!crossPaths) return;
+  crossPaths.classed('visible', showCross);
+  if (!simNodes) return;
+  crossPaths.attr('d', d => {
+    const sn = simNodes.find(n => n.id === d.s);
+    const tn = simNodes.find(n => n.id === d.t);
+    if (!sn || !tn) return '';
+    return bezierPath(sn.x ?? 0, sn.y ?? 0, tn.x ?? 0, tn.y ?? 0);
+  });
+}
+
+function openSidebar(node) {
+  const d = node.sb || node.sidebar;
+  if (!d) return;
+  const color = node.color;
+  const sidebar  = document.getElementById('sidebar');
+  const sbTitle  = document.getElementById('sb-title');
+  const sbSub    = document.getElementById('sb-sub');
+  const sbBody   = document.getElementById('sb-body');
+  const sbConns  = document.getElementById('sb-connections');
+
+  sidebar.style.borderLeftColor = color;
+  sbTitle.style.color = color;
+  sbTitle.textContent = d.title;
+  sbSub.textContent   = d.sub || d.subtitle || '';
+
+  // reset link explanation
+  const linkExplain = document.getElementById('sb-link-explain');
+  if (linkExplain) linkExplain.classList.remove('visible');
+
+  sbConns.innerHTML = '';
+  const linked = CROSS_LINKS.filter(l => l.s === node.id || l.t === node.id);
+  if (linked.length) {
+    const lbl = document.createElement('div');
+    lbl.style.cssText = 'font-size:10px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-family:Syne,sans-serif;font-weight:700;width:100%';
+    lbl.textContent = 'Connected to:';
+    sbConns.appendChild(lbl);
+    linked.forEach(l => {
+      const otherId = l.s === node.id ? l.t : l.s;
+      const other = nodeMap[otherId];
+      if (!other) return;
+      const chip = document.createElement('span');
+      chip.className = 'sb-conn-chip';
+      chip.textContent = other.label.replace(/\n/g,' ');
+      chip.style.color = l.color;
+      chip.style.borderColor = l.color+'66';
+      chip.title = l.label;
+      chip.addEventListener('click', e => {
+        e.stopPropagation();
+        // toggle: if already active chip, just navigate; first click shows explanation
+        const alreadyActive = chip.classList.contains('active');
+        // clear all active chips
+        sbConns.querySelectorAll('.sb-conn-chip').forEach(c => c.classList.remove('active'));
+        const linkExplain = document.getElementById('sb-link-explain');
+        if (alreadyActive) {
+          // second click → navigate to that node
+          linkExplain.classList.remove('visible');
+          openSidebar(other);
+        } else {
+          // first click → show explanation inline
+          chip.classList.add('active');
+          const srcNode = node; // current node
+          const dstNode = other;
+          document.getElementById('sb-link-nodes').innerHTML =
+            `<span class="link-node-pill" style="color:${srcNode.color};border-color:${srcNode.color}66">${escH(srcNode.label.replace(/\n/g,' '))}</span>` +
+            `<span style="opacity:.4">→</span>` +
+            `<span class="link-node-pill" style="color:${dstNode.color};border-color:${dstNode.color}66">${escH(dstNode.label.replace(/\n/g,' '))}</span>`;
+          document.getElementById('sb-link-text').textContent = l.label;
+          linkExplain.style.borderLeftColor = l.color;
+          linkExplain.classList.add('visible');
+        }
+        if (!showCross) {
+          showCross = true;
+          document.getElementById('cross-toggle').classList.add('active');
+          updateCrossEdges();
+        }
+      });
+      sbConns.appendChild(chip);
+    });
+  }
+
+  let html = '';
+  if (d.explain || d.explanation)
+    html += `<p class="sb-explain">${escH(d.explain||d.explanation)}</p>`;
+  if (d.bullets?.length) {
+    html += `<div class="sb-label">Key Facts</div><ul class="sb-bullets">`;
+    d.bullets.forEach(b => { html += `<li>${escH(b)}</li>`; });
+    html += '</ul>';
+  }
+  if (d.example)
+    html += `<div class="sb-box example"><span class="sb-box-lbl">Real-World Example</span>${escH(d.example)}</div>`;
+  if (d.trap)
+    html += `<div class="sb-box trap"><span class="sb-box-lbl">Exam Trap</span>${escH(d.trap)}</div>`;
+
+  sbBody.innerHTML = html;
+  sidebar.classList.add('open');
+}
+
+function ticked() {
+  treeEdgePaths.attr('d', d => {
+    const sn = simNodes.find(n => n.id === d.id);
+    const tn = simNodes.find(n => n.id === d.parent);
+    if (!sn || !tn) return '';
+    return bezierPath(sn.x??0, sn.y??0, tn.x??0, tn.y??0);
+  });
+  nodeGroups.attr('transform', d => `translate(${d.x??0},${d.y??0})`);
+  if (showCross) updateCrossEdges();
+}
+
+function init() {
+  const w = W(), h = H();
+  const cx = w/2, cy = h/2;
+  const branchR = Math.min(w,h)*0.30;
+
+  // Build sim nodes
+  simNodes = NODES.map(n => {
+    const nd = Object.assign({}, n);
+    if (n.id === 'central') { nd.fx = cx; nd.fy = cy; return nd; }
+    const ang = BRANCH_ANGLES_DEG['b'+n.group] ?? 0;
+    if (n.lv === 'branch') {
+      nd.fx = cx + branchR*Math.cos(rad(ang));
+      nd.fy = cy + branchR*Math.sin(rad(ang));
+      return nd;
+    }
+    const bx = cx + branchR*Math.cos(rad(ang));
+    const by = cy + branchR*Math.sin(rad(ang));
+    const childR = Math.min(w,h)*0.175;
+    const jitter = (Math.random()-0.5)*0.8;
+    nd.x = bx + childR*Math.cos(rad(ang)+jitter);
+    nd.y = by + childR*Math.sin(rad(ang)+jitter);
+    return nd;
+  });
+
+  const simLinks = NODES.filter(n => n.parent)
+    .map(n => ({ source: n.id, target: n.parent }));
+
+  // SVG
+  const svg  = d3.select('#mm');
+  const wrap = d3.select('#svg-wrap');
+
+  const zoomB = d3.zoom().scaleExtent([0.2, 3.5])
+    .on('zoom', ev => mainG.attr('transform', ev.transform));
+  svg.call(zoomB);
+  wrap.on('mousedown', () => wrap.classed('dragging', true))
+      .on('mouseup mouseleave', () => wrap.classed('dragging', false));
+
+  const mainG     = svg.append('g');
+  const treeEdgeG = mainG.append('g');
+  const crossEdgeG= mainG.append('g');
+  const nodeG     = mainG.append('g');
+
+  const tooltip   = document.getElementById('map-tooltip');
+  const ttNodes   = document.getElementById('tt-nodes');
+  const ttText    = document.getElementById('tt-text');
+
+  function showTooltip(ev, d) {
+    if (!showCross) return;
+    const sn = nodeMap[d.s], tn = nodeMap[d.t];
+    if (!sn || !tn) return;
+    ttNodes.innerHTML =
+      `<span class="tt-pill" style="color:${sn.color};border-color:${sn.color}55">${escH(sn.label.replace(/\n/g,' '))}</span>` +
+      `<span>↔</span>` +
+      `<span class="tt-pill" style="color:${tn.color};border-color:${tn.color}55">${escH(tn.label.replace(/\n/g,' '))}</span>`;
+    ttText.textContent = d.label;
+    tooltip.style.borderLeftColor = d.color;
+    tooltip.style.display = 'block';
+    moveTooltip(ev);
+  }
+  function moveTooltip(ev) {
+    const x = ev.clientX + 14, y = ev.clientY - 10;
+    const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+    tooltip.style.left = (x + tw > window.innerWidth ? x - tw - 28 : x) + 'px';
+    tooltip.style.top  = (y + th > window.innerHeight ? y - th : y) + 'px';
+  }
+  function hideTooltip() { tooltip.style.display = 'none'; }
+
+  // Cross edges
+  crossPaths = crossEdgeG.selectAll('path')
+    .data(CROSS_LINKS).enter().append('path')
+    .attr('class', 'edge-cross')
+    .attr('stroke', d => d.color)
+    .attr('stroke-width', 1.3)
+    .attr('stroke-opacity', 0.6)
+    .style('pointer-events', 'visibleStroke')
+    .on('mouseenter', (ev, d) => showTooltip(ev, d))
+    .on('mousemove',  (ev, d) => moveTooltip(ev))
+    .on('mouseleave', hideTooltip);
+
+  // Tree edges
+  const treeEdgeData = NODES.filter(n => n.parent);
+  treeEdgePaths = treeEdgeG.selectAll('path')
+    .data(treeEdgeData).enter().append('path')
+    .attr('class', 'edge-main')
+    .attr('stroke', d => getBranchColor(d.id))
+    .attr('stroke-width', d => d.lv === 'child' ? 1.6 : 2.5)
+    .attr('stroke-opacity', d => d.lv === 'child' ? 0.45 : 0.7);
+
+  // Node groups
+  nodeGroups = nodeG.selectAll('g')
+    .data(simNodes).enter().append('g')
+    .attr('class', 'node')
+    .style('color', d => d.color);
+
+  nodeGroups.append('rect')
+    .attr('class', 'pill')
+    .attr('x', d => -d.w/2).attr('y', d => -d.h/2)
+    .attr('width', d => d.w).attr('height', d => d.h)
+    .attr('rx', d => d.h/2).attr('ry', d => d.h/2)
+    .attr('fill', d => d.color);
+
+  nodeGroups.each(function(d) {
+    const g = d3.select(this);
+    const maxCh = d.lv==='central' ? 18 : d.lv==='branch' ? 17 : 16;
+    const lines = wrapLines(d.label, maxCh);
+    const lh = d.lv==='central' ? 22 : d.lv==='branch' ? 14 : 12.5;
+    const startY = -(lines.length-1)*lh/2;
+    const textColor = d.id==='central' ? '#0f0f13' : '#fff';
+    const fs = d.lv==='central' ? '16px' : d.lv==='branch' ? '10.5px' : '10px';
+    lines.forEach((line, i) => {
+      g.append('text')
+        .attr('class', `label lv-${d.lv}`)
+        .attr('y', startY + i*lh)
+        .attr('fill', textColor)
+        .style('font-size', fs)
+        .text(line);
+    });
+  });
+
+  nodeGroups
+    .on('mouseenter', function(ev, d) {
+      d3.select(this).select('rect').style('filter', `drop-shadow(0 0 12px ${d.color}cc)`);
+    })
+    .on('mouseleave', function() {
+      d3.select(this).select('rect').style('filter', null);
+    })
+    .on('click', (ev, d) => { ev.stopPropagation(); openSidebar(d); });
+
+  nodeGroups.call(d3.drag()
+    .on('start', (ev, d) => {
+      if (!ev.active) simulation.alphaTarget(0.3).restart();
+      if (d.lv==='child') { d.fx=d.x; d.fy=d.y; }
+    })
+    .on('drag', (ev, d) => {
+      if (d.lv==='child') { d.fx=ev.x; d.fy=ev.y; }
+    })
+    .on('end', (ev, d) => {
+      if (!ev.active) simulation.alphaTarget(0);
+      if (d.lv==='child') { d.fx=null; d.fy=null; }
+    })
+  );
+
+  // Force simulation
+  simulation = d3.forceSimulation(simNodes)
+    .force('link', d3.forceLink(simLinks)
+      .id(d => d.id)
+      .distance(d => {
+        const sn = simNodes.find(n => n.id === (typeof d.source==='object' ? d.source.id : d.source));
+        return sn?.lv==='branch' ? Math.min(w,h)*0.185 : Math.min(w,h)*0.14;
+      })
+      .strength(0.7))
+    .force('collide', d3.forceCollide().radius(d => (d.w||120)/2+16).strength(0.9))
+    .force('charge', d3.forceManyBody().strength(-160))
+    .alphaDecay(0.018)
+    .on('tick', ticked);
+
+  // Sidebar close
+  document.getElementById('sb-close').addEventListener('click', () =>
+    document.getElementById('sidebar').classList.remove('open'));
+  document.addEventListener('keydown', e => {
+    if (e.key==='Escape') document.getElementById('sidebar').classList.remove('open');
+  });
+  svg.on('click', () => document.getElementById('sidebar').classList.remove('open'));
+
+  // Cross-link toggle
+  document.getElementById('cross-toggle').addEventListener('click', function() {
+    showCross = !showCross;
+    this.classList.toggle('active', showCross);
+    updateCrossEdges();
+  });
+
+  // Resize
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      simulation.stop();
+      const w2=W(), h2=H(), cx2=w2/2, cy2=h2/2, br2=Math.min(w2,h2)*0.30;
+      simNodes.forEach(n => {
+        if (n.id==='central') { n.fx=cx2; n.fy=cy2; }
+        else if (n.lv==='branch') {
+          const ang = BRANCH_ANGLES_DEG['b'+n.group]??0;
+          n.fx=cx2+br2*Math.cos(rad(ang));
+          n.fy=cy2+br2*Math.sin(rad(ang));
+        }
+      });
+      simulation.alpha(0.3).restart();
+    }, 200);
+  });
+}
+
+setTimeout(() => { document.getElementById('hint').style.opacity='0'; }, 5000);
+init();
+</script>
+</body>
+</html>

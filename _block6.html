@@ -1,0 +1,410 @@
+<div class="section-header" style="border-color: #0d9488">
+  <span class="section-num" style="background:#0d9488; color:#fff">BLOCK 6</span>
+  <span class="section-title">Translational Medicine &amp; Therapeutics</span>
+</div>
+
+<!-- Real-world examples box -->
+<div class="example-box">
+  <div class="example-box-title">Real-World Examples</div>
+  <ul>
+    <li><strong>TPA023 (GABA<sub>A</sub> α2/3 agonist):</strong> Designed to replicate the anxiolytic effect of benzodiazepines without sedation or addiction — achieved by exploiting the discovery that α1 mediates sedation and α2/3 mediates anxiolysis. Ultimately failed in Phase 2 due to cataract toxicity, but the translational logic was sound.</li>
+    <li><strong>Lecanemab (Eisai/Biogen):</strong> First anti-amyloid antibody to show statistically significant slowing of cognitive decline in early AD. Targets soluble Aβ protofibrils upstream of plaque formation. 27% slowing of CDR-SB, 59 centiloid reduction in amyloid PET — but modest cognitive benefit raises questions about the amyloid hypothesis alone.</li>
+    <li><strong>Lung-on-a-chip (Harvard, 2010):</strong> Microfluidic device that replicates lung epithelium breathing mechanics, including cyclic stretch. First organ-on-chip, now expanded to liver, brain, gut, and kidney to replace animal models.</li>
+    <li><strong>Organoids in Zika research (2016):</strong> Brain organoids derived from iPSCs used to directly show Zika virus causes cortical thinning — impossible with standard 2D cell culture. Changed clinical understanding within months of outbreak.</li>
+    <li><strong>AI in drug discovery:</strong> AlphaFold-type approaches predict protein structure from sequence; generative chemistry AI designs novel molecules with desired ADMET profiles before any synthesis is done.</li>
+  </ul>
+</div>
+
+<!-- ── LECTURE 1: BENCH TO BEDSIDE ── -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">What is Drug Discovery?</h3>
+
+<div class="info-box" style="border-color:#0d9488">
+  <div class="info-title" style="color:#0d9488">Core Definition</div>
+  <p><strong>Drug discovery</strong> is a multidisciplinary process by which new therapeutics are developed. From initial target identification to late-stage clinical trials, various scientific disciplines contribute. Key facts:</p>
+  <ul style="margin-top:8px; padding-left:18px;">
+    <li>Takes <strong>10–15 years</strong> from design to approval</li>
+    <li>Requires rigorous testing of safety, effectiveness, dosing, and administration route</li>
+    <li>Regulated by pharmaceutical authorities — <strong>MHRA</strong> in the UK (equivalent to FDA in the US)</li>
+    <li><strong>85%</strong> of investigational compounds never reach the pharmacy shelf</li>
+    <li>CNS drugs have a <strong>45% higher failure rate</strong> than drugs targeting other body systems</li>
+  </ul>
+</div>
+
+<!-- Drug pipeline stages -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">The Drug Discovery Pipeline</h3>
+
+<div style="display:grid; grid-template-columns: repeat(2,1fr); gap:14px; margin-bottom:24px;">
+  <div style="background:#e0f2f1; border:2px solid #0d9488; border-radius:8px; padding:14px 16px; text-align:center;">
+    <div style="font-size:1.1rem; font-weight:800; color:#00695c;">Stage 1</div>
+    <div style="font-size:0.9rem; color:#333; margin-top:4px;"><strong>Early Drug Discovery</strong><br>Target ID → Hit ID → Lead Optimisation</div>
+  </div>
+  <div style="background:#e0f2f1; border:2px solid #0d9488; border-radius:8px; padding:14px 16px; text-align:center;">
+    <div style="font-size:1.1rem; font-weight:800; color:#00695c;">Stage 2</div>
+    <div style="font-size:0.9rem; color:#333; margin-top:4px;"><strong>Pre-clinical Research</strong><br>In vitro &amp; in vivo safety/efficacy → IND application</div>
+  </div>
+  <div style="background:#e0f2f1; border:2px solid #0d9488; border-radius:8px; padding:14px 16px; text-align:center;">
+    <div style="font-size:1.1rem; font-weight:800; color:#00695c;">Stage 3</div>
+    <div style="font-size:0.9rem; color:#333; margin-top:4px;"><strong>Clinical Research</strong><br>Phases I, II, III in human participants</div>
+  </div>
+  <div style="background:#e0f2f1; border:2px solid #0d9488; border-radius:8px; padding:14px 16px; text-align:center;">
+    <div style="font-size:1.1rem; font-weight:800; color:#00695c;">Stage 4</div>
+    <div style="font-size:0.9rem; color:#333; margin-top:4px;"><strong>Approval &amp; Surveillance</strong><br>NDA/MAA → post-market monitoring</div>
+  </div>
+</div>
+
+<!-- Stage 1 detail -->
+<div class="info-box" style="border-color:#26a69a">
+  <div class="info-title" style="color:#26a69a">Stage 1 — Early Drug Discovery</div>
+  <p><strong>Target Identification &amp; Validation:</strong> Identify a 'druggable' target (e.g. via phenotypic screening). Validation uses transgenic mice or other multifunctional approaches to confirm the target is causally involved.</p>
+  <p style="margin-top:8px;"><strong>Hit ID &amp; Validation:</strong> High-throughput screening of ~10,000 compounds to find molecules that interact with the target. Hits are validated for biological activity and toxicity.</p>
+  <p style="margin-top:8px;"><strong>Lead Optimisation:</strong> The best ~6 hit candidates are chemically modified and improved before a candidate is selected for pre-clinical testing.</p>
+</div>
+
+<!-- Stage 2 detail -->
+<div class="info-box" style="border-color:#26a69a">
+  <div class="info-title" style="color:#26a69a">Stage 2 — Pre-clinical Research</div>
+  <p>Designed to deliver efficacy and safety data <em>before</em> human testing. Includes both <strong>in vitro</strong> and <strong>in vivo</strong> models. Required before submitting an <strong>Investigational New Drug (IND) Application</strong>.</p>
+  <p style="margin-top:8px;"><strong>Three IND types:</strong></p>
+  <ul style="padding-left:18px; margin-top:4px;">
+    <li><strong>Investigator IND</strong> — submitted by the physician responsible for dispensing the drug</li>
+    <li><strong>Emergency Use IND</strong> — authorises use in urgent situations (e.g. COVID-19)</li>
+    <li><strong>Treatment IND</strong> — grants access to a promising experimental drug during trials</li>
+  </ul>
+</div>
+
+<!-- Clinical phases table -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">Clinical Trial Phases</h3>
+
+<div style="overflow-x:auto; margin-bottom:24px;">
+  <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+    <thead>
+      <tr style="background:#0d9488; color:#fff;">
+        <th style="padding:10px 12px; text-align:left;">Phase</th>
+        <th style="padding:10px 12px; text-align:left;">Participants</th>
+        <th style="padding:10px 12px; text-align:left;">Duration</th>
+        <th style="padding:10px 12px; text-align:left;">Primary Purpose</th>
+        <th style="padding:10px 12px; text-align:left;">Design</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f0fdfa;">
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;"><strong>Phase I</strong></td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">20–100</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">Several months</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">Safety in humans; dosage data; maximum tolerated dose</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">Healthy volunteers or patients</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;"><strong>Phase II</strong></td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">Hundreds</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">Months to 2 years</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">Additional safety; efficacy; adverse effects; informs Phase III design</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">All diagnosed patients; sometimes randomised</td>
+      </tr>
+      <tr style="background:#f0fdfa;">
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;"><strong>Phase III</strong></td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">300–3,000</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">1–4 years</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;">Confirm efficacy; monitor adverse reactions</td>
+        <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;"><strong>Randomised, double-blind, placebo-controlled</strong> — only 25–30% of INDs reach this stage</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 12px;"><strong>Approval (NDA/MAA)</strong></td>
+        <td style="padding:9px 12px;" colspan="4">Regulator confirms safety, benefit &gt; risk, adequate labelling, satisfactory manufacturing. Post-approval surveillance continues.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ── CASE STUDY: TPA023 ── -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">Case Study: TPA023 — A GABA<sub>A</sub> Selective Modulator</h3>
+
+<div class="info-box" style="border-color:#00897b">
+  <div class="info-title" style="color:#00897b">Background: GABA<sub>A</sub> and Benzodiazepines</div>
+  <p>GABA is the <strong>main inhibitory neurotransmitter</strong> in the brain. GABA<sub>A</sub> receptors are ligand-gated Cl⁻ channels — activation increases conductance and causes membrane <strong>hyperpolarisation</strong>.</p>
+  <p style="margin-top:8px;"><strong>Benzodiazepines (BZDs)</strong> are allosteric modulators — they bind a distinct site on GABA<sub>A</sub> receptors and act as non-selective positive modulators (e.g. diazepam/Valium). Clinical effects: anxiolytic, sedative, treats insomnia. Side effects: impaired memory, <strong>abuse potential</strong>.</p>
+  <p style="margin-top:8px;"><em>Key question: can receptor subtype selectivity eliminate side effects while preserving therapeutic benefit?</em></p>
+</div>
+
+<div class="info-box" style="border-color:#00897b">
+  <div class="info-title" style="color:#00897b">The α-Subunit Discovery</div>
+  <p>The BZD binding site requires a <strong>histidine residue at position 101 in the α-subunit</strong>. Mutating His→Arg renders it inactive at that subtype.</p>
+  <p style="margin-top:8px;"><strong>Key experiment:</strong> GABA<sub>A</sub> α1<sup>His101Arg</sup> knock-in mice were given diazepam:</p>
+  <ul style="padding-left:18px; margin-top:4px;">
+    <li><strong>α1 subunit</strong> — mediates <strong>sedation and addiction</strong></li>
+    <li><strong>α2/3 subunits</strong> — mediate <strong>anxiolytic effects</strong></li>
+    <li><strong>α5 subunit</strong> — mediates <strong>cognitive effects</strong> (avoid)</li>
+  </ul>
+  <p style="margin-top:8px;"><em>Conclusion:</em> A drug selective for α2/3 should be anxiolytic without sedation or abuse potential.</p>
+</div>
+
+<div class="info-box" style="border-color:#00897b">
+  <div class="info-title" style="color:#00897b">TPA023 Development Steps</div>
+  <ol style="padding-left:18px; margin-top:4px;">
+    <li><strong>Genetic target validation</strong> — α1His101Arg mice confirm subunit roles via radiolabelled H-diazepam binding studies (drastic reduction confirms α1 dependence)</li>
+    <li><strong>Medicinal chemistry</strong> — design TPA023 as an α2/α3 partial agonist with minimal α1 and α5 efficacy</li>
+    <li><strong>Behavioural assays:</strong>
+      <ul style="padding-left:18px; margin-top:4px;">
+        <li>Rat chain-pulling model → confirms <strong>no sedation</strong></li>
+        <li>Squirrel monkey lever-press model → confirms <strong>anxiolysis</strong> (animal trained to press lever for drink reward; random red light precedes possible shock)</li>
+        <li>Drug discrimination test → α1 GABA neurons in <strong>Ventral Tegmental Area</strong> drive addiction via dopamine; TPA023's α1 sparing removes this pathway</li>
+        <li>Baboon self-administration model → baboons <strong>do not self-administer TPA023</strong> (unlike lorazepam), confirming non-addictive profile</li>
+      </ul>
+    </li>
+    <li><strong>PET imaging</strong> — confirms TPA023 binds BZD sites in vivo; displaces flumazenil in dose-dependent manner; occupancy 70–100% at therapeutic levels</li>
+  </ol>
+</div>
+
+<div class="info-box" style="border-color:#e57373">
+  <div class="info-title" style="color:#e53935">Fate of TPA023 — Why It Failed</div>
+  <p>Phase IIa: significantly less sedation than non-selective BZDs. <strong>However:</strong> caused <strong>cataracts</strong> in animal toxicology → not clinically approved for anxiety.</p>
+  <p style="margin-top:8px;">Repurposed as <strong>MK-0777</strong> for cognitive impairment in schizophrenia (GABA<sub>A</sub> α2 agonism had been proposed to enhance cognition). Trial ended October 2008 — no significant cognitive benefit.</p>
+  <p style="margin-top:8px; font-size:0.9rem; color:#555;"><em>Lesson: a perfectly designed translational experiment can still fail if off-target toxicity or disease complexity is not fully understood.</em></p>
+</div>
+
+<!-- ── LECTURE 2: IS TRANSLATIONAL NEUROSCIENCE SUCCESSFUL? ── -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">Is Translational Neuroscience Successful?</h3>
+
+<div class="info-box" style="border-color:#0d9488">
+  <div class="info-title" style="color:#0d9488">Why CNS Drug Discovery Is Hard</div>
+  <ul style="padding-left:18px;">
+    <li><strong>85%</strong> of investigational CNS compounds never reach the pharmacy shelf</li>
+    <li>CNS drug development costs <strong>billions more</strong> and has a <strong>45% higher failure rate</strong> than non-CNS drugs</li>
+    <li>Big pharma companies have <strong>closed neuroscience divisions</strong> due to cost/failure rates</li>
+    <li>Yet &gt;600 neurological disorders, growing in incidence faster than any other disease category</li>
+    <li>CNS drug target profile is unusual: more ion channel and transporter targets, fewer enzyme targets, <strong>no nuclear receptor-targeting CNS drugs approved</strong></li>
+  </ul>
+</div>
+
+<!-- Dementia & AD section -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">Dementia and Alzheimer's Disease</h3>
+
+<div style="display:grid; grid-template-columns: repeat(2,1fr); gap:14px; margin-bottom:24px;">
+  <div style="background:#e0f2f1; border:2px solid #0d9488; border-radius:8px; padding:14px 16px; text-align:center;">
+    <div style="font-size:1.6rem; font-weight:800; color:#00695c;">55M+</div>
+    <div style="font-size:0.88rem; color:#333; margin-top:4px;">People with dementia worldwide</div>
+  </div>
+  <div style="background:#e0f2f1; border:2px solid #0d9488; border-radius:8px; padding:14px 16px; text-align:center;">
+    <div style="font-size:1.6rem; font-weight:800; color:#00695c;">10M</div>
+    <div style="font-size:0.88rem; color:#333; margin-top:4px;">New cases per year</div>
+  </div>
+  <div style="background:#e0f2f1; border:2px solid #0d9488; border-radius:8px; padding:14px 16px; text-align:center;">
+    <div style="font-size:1.6rem; font-weight:800; color:#00695c;">60–70%</div>
+    <div style="font-size:0.88rem; color:#333; margin-top:4px;">Of dementias that are Alzheimer's Disease</div>
+  </div>
+  <div style="background:#e0f2f1; border:2px solid #0d9488; border-radius:8px; padding:14px 16px; text-align:center;">
+    <div style="font-size:1.6rem; font-weight:800; color:#00695c;">$1.3T</div>
+    <div style="font-size:0.88rem; color:#333; margin-top:4px;">Global economic cost in 2019</div>
+  </div>
+</div>
+
+<div class="info-box" style="border-color:#26a69a">
+  <div class="info-title" style="color:#26a69a">AD Neuropathology — Key Features</div>
+  <ul style="padding-left:18px;">
+    <li><strong>Amyloid-beta (Aβ) plaques</strong> — extracellular deposits; Aβ40 and Aβ42 are the final cleaved forms from APP (via β-secretase and γ-secretase). Accumulate in hippocampus, amygdala, and cerebral cortex. Stimulate astrocytes/microglia, damage axons and dendrites.</li>
+    <li><strong>Neurofibrillary tangles (NFTs)</strong> — intracellular; hyperphosphorylated tau protein disrupts microtubule structure</li>
+    <li><strong>Neuroinflammation, mitochondrial dysfunction, oxidative stress, BBB disruption</strong></li>
+    <li><strong>Anatomical changes:</strong> enlarged ventricles, cortical atrophy, shrunken hippocampus</li>
+    <li>Damage initially in <strong>hippocampus and entorhinal cortex</strong>, then spreads</li>
+  </ul>
+</div>
+
+<!-- ── CASE STUDY: LECANEMAB ── -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">Case Study: Lecanemab — Anti-Amyloid Therapy</h3>
+
+<div class="info-box" style="border-color:#0d9488">
+  <div class="info-title" style="color:#0d9488">Mechanism and Rationale</div>
+  <p>The <strong>amyloid hypothesis</strong> proposes that Aβ accumulation is the pathogenic trigger of downstream AD events including tau tangles and cognitive decline. More than two decades of drug development have targeted amyloid.</p>
+  <p style="margin-top:8px;"><strong>Lecanemab</strong> is an IgG1 monoclonal antibody that targets large, soluble <strong>Aβ protofibrils</strong> — earlier, more toxic aggregates upstream of mature plaques. By binding protofibrils, it aims to neutralise toxicity and facilitate clearance before plaque consolidation.</p>
+  <p style="margin-top:8px;">Structural studies show Aβ fibrils are polymorphic (Type I, II, III depending on AD subtype). Lecanemab requires a <strong>flexible Aβ N-terminus</strong> to bind — fixed N-terminus fibrils (e.g. in Tg-SwDI mouse model) show poor recognition.</p>
+</div>
+
+<div class="info-box" style="border-color:#0d9488">
+  <div class="info-title" style="color:#0d9488">Phase 3 Clinical Trial Results (CLARITY AD, 18 months)</div>
+  <div style="overflow-x:auto; margin-top:8px;">
+    <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+      <thead>
+        <tr style="background:#0d9488; color:#fff;">
+          <th style="padding:9px 12px; text-align:left;">Outcome Measure</th>
+          <th style="padding:9px 12px; text-align:center;">Lecanemab</th>
+          <th style="padding:9px 12px; text-align:center;">Placebo</th>
+          <th style="padding:9px 12px; text-align:center;">Difference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background:#f0fdfa;">
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;"><strong>CDR-SB</strong> (cognitive/functional decline)</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center;">+1.21</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center;">+1.66</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center; color:#0d9488; font-weight:700;">−0.45 (27% slower)</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;"><strong>Amyloid PET</strong> (centiloids)</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center;">−55.48</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center;">+3.64</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center; color:#0d9488; font-weight:700;">−59.12 centiloids</td>
+        </tr>
+        <tr style="background:#f0fdfa;">
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;"><strong>ADAS-Cog14</strong> (cognitive battery)</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center;">+4.14</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center;">+5.58</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center; color:#0d9488; font-weight:700;">−1.44</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb;"><strong>ADCOMS</strong> (composite)</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center;">0.164</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center;">0.214</td>
+          <td style="padding:9px 12px; border-bottom:1px solid #b2dfdb; text-align:center; color:#0d9488; font-weight:700;">−0.050</td>
+        </tr>
+        <tr style="background:#f0fdfa;">
+          <td style="padding:9px 12px;"><strong>ADCS-MCI-ADL</strong> (daily living)</td>
+          <td style="padding:9px 12px; text-align:center;">−3.5</td>
+          <td style="padding:9px 12px; text-align:center;">−5.5</td>
+          <td style="padding:9px 12px; text-align:center; color:#0d9488; font-weight:700;">+2.0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="info-box" style="border-color:#26a69a">
+  <div class="info-title" style="color:#26a69a">Safety Profile</div>
+  <ul style="padding-left:18px;">
+    <li>Deaths: 0.7% (Lecanemab) vs 0.8% (placebo) — not drug-related</li>
+    <li>Serious adverse events: 14% vs 11.3%</li>
+    <li>Most notable: <strong>ARIA</strong> (Amyloid-Related Imaging Abnormalities) — infusion reactions, atrial fibrillation, syncope, angina</li>
+    <li>Overall incidence similar between groups</li>
+  </ul>
+</div>
+
+<div class="info-box" style="border-color:#e57373">
+  <div class="info-title" style="color:#e53935">Critical Discussion — Limitations of the Amyloid Approach</div>
+  <ul style="padding-left:18px;">
+    <li><strong>Reductionist target:</strong> Lecanemab targets only Aβ — ignores tau pathology, neuroinflammation, synaptic loss, mitochondrial dysfunction, and BBB breakdown</li>
+    <li><strong>Amyloid–cognition dissociation:</strong> A 59-centiloid reduction in amyloid did not translate to major cognitive improvement — raises the question of whether amyloid is truly the primary driver of memory decline</li>
+    <li><strong>Subjective scoring reliability:</strong> CDR-SB depends on clinician interpretation — inter-rater reliability is reduced when different clinicians score behaviour</li>
+    <li><strong>Publication bias:</strong> Researcher pressure to publish positive results, especially for a high-profile disease. Funding by Eisai and Biogen creates potential conflict of interest</li>
+    <li><strong>Fibril polymorphism:</strong> Lecanemab only binds fibrils with a flexible N-terminus — certain AD subtypes (e.g. Tg-SwDI-like) may not respond</li>
+  </ul>
+</div>
+
+<!-- ── LECTURE 3: ALTERNATIVE TESTING MODELS ── -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">Alternative Testing Models: Beyond Animal Testing</h3>
+
+<div class="info-box" style="border-color:#0d9488">
+  <div class="info-title" style="color:#0d9488">The 3Rs Framework</div>
+  <p>Developed over 50 years ago and embedded in national and international legislation for ethical animal research:</p>
+  <ul style="padding-left:18px; margin-top:6px;">
+    <li><strong>Replacement:</strong> Methods that avoid or substitute the use of animals (full or partial)</li>
+    <li><strong>Reduction:</strong> Minimising the number of animals used per study whilst obtaining valid results</li>
+    <li><strong>Refinement:</strong> Improving welfare; minimising pain, suffering, and distress</li>
+  </ul>
+</div>
+
+<div class="info-box" style="border-color:#26a69a">
+  <div class="info-title" style="color:#26a69a">Arguments FOR Animal Testing</div>
+  <ul style="padding-left:18px;">
+    <li>Animals share &gt;98% DNA with humans; susceptible to many of the same diseases</li>
+    <li>Shorter life cycle allows multigenerational studies</li>
+    <li>Transgenic animals (&gt;2/3 of mouse studies) are critical for AD and neural learning/memory research</li>
+    <li>Would be impossible to understand mechanisms of neurodegeneration without animal models</li>
+  </ul>
+</div>
+
+<div class="info-box" style="border-color:#26a69a">
+  <div class="info-title" style="color:#26a69a">Arguments AGAINST Animal Testing</div>
+  <ul style="padding-left:18px;">
+    <li>Cannot replicate multi-gene diseases; gene compensation during development leads to false conclusions</li>
+    <li>Rodents lack vomiting reflex and show different respiratory responses to humans</li>
+    <li>Motor system organisation differs substantially between rodents, non-human primates, and humans</li>
+    <li>2D cell culture has a <strong>95% drug failure rate</strong> as a predictor of in vivo efficacy — animal models are more predictive but still imperfect</li>
+  </ul>
+</div>
+
+<!-- Alternative methods -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">Non-Animal Testing Methods</h3>
+
+<div class="info-box" style="border-color:#00897b">
+  <div class="info-title" style="color:#00897b">3D Bioprinting &amp; Cell Culture</div>
+  <p>Human/animal cells grown in 3D micro-environments that mimic in vivo conditions more faithfully than 2D culture. Enhances expression of differentiated functions and improves tissue organisation. Uses:</p>
+  <ul style="padding-left:18px; margin-top:6px;">
+    <li>Immortalised cell lines, stem cells, or explants in hydrogel matrices</li>
+    <li>Can mimic acinar structures in breast tissue; relevant for cancer, sepsis, AIDS, drug safety testing</li>
+    <li><strong>Limitation:</strong> still fails to reproduce the vascular and mechanical features of living organs</li>
+  </ul>
+</div>
+
+<div class="info-box" style="border-color:#00897b">
+  <div class="info-title" style="color:#00897b">Organoids</div>
+  <p>3D miniature organ-like structures derived from <strong>human pluripotent stem cells (hPSCs) or iPSCs</strong>. Consist of progenitors, neurons, and astrocytes. Creation: embryoid bodies embedded in Matrigel → tissue expansion and neural differentiation.</p>
+  <p style="margin-top:8px;"><strong>Applications:</strong></p>
+  <ul style="padding-left:18px; margin-top:4px;">
+    <li>2016 Zika virus — showed cortical thinning directly</li>
+    <li>Familial juvenile Parkinsonism (DNAJC6 mutation)</li>
+    <li>Organ function restoration research</li>
+  </ul>
+</div>
+
+<div class="info-box" style="border-color:#00897b">
+  <div class="info-title" style="color:#00897b">Organs-on-a-Chip (OoC)</div>
+  <p>Microfluidic, transparent, flexible polymer devices containing human cells with fluid pushed through tiny channels. First developed at Harvard in 2010 (lung chip capable of basic respiration).</p>
+  <p style="margin-top:8px;"><strong>Two core techniques:</strong></p>
+  <ul style="padding-left:18px; margin-top:4px;">
+    <li><strong>Microfluidics</strong> — manipulation of small liquid volumes; controls flow and concentration gradients</li>
+    <li><strong>Microfabrication</strong> — creates microstructures that control cell shape and function</li>
+  </ul>
+  <p style="margin-top:8px;"><strong>Examples:</strong> Lung-on-a-chip (epithelium with cyclic stretch mimicking breathing); Brain-on-a-chip; liver, stomach, gut, skin. Can predict drug efficacy in clinical trials more accurately than conventional culture.</p>
+</div>
+
+<div class="info-box" style="border-color:#00897b">
+  <div class="info-title" style="color:#00897b">Parkinson's Disease — Context for Alternative Models</div>
+  <p>Global impact increasing faster than any other neurological disorder (WHO, June 2022). Prevalence expected to rise by &gt;30% by 2030. Characterised by tremor, rigidity, and bradykinesia — caused by loss of dopaminergic neurons in the <strong>substantia nigra</strong> → dopamine deficiency in the basal ganglia. Characterised by <strong>Lewy bodies</strong> (protein inclusions in neuronal soma and processes).</p>
+  <p style="margin-top:8px;"><em>iPSC-derived dopaminergic neurons and brain organoids with DNAJC6 mutations are being used to model PD in vitro.</em></p>
+</div>
+
+<div class="info-box" style="border-color:#00897b">
+  <div class="info-title" style="color:#00897b">Computer Models &amp; Microdosing</div>
+  <ul style="padding-left:18px;">
+    <li><strong>Microdosing</strong> — administering radio-labelled doses to humans at sub-pharmacological levels, measured by accelerator mass spectrometry. Gives ADMET data in humans early.</li>
+    <li>Mathematical models of heart, lungs, kidneys, skin, gut allow virtual experiments</li>
+    <li>Data mining predicts properties of novel substances from known analogues</li>
+  </ul>
+</div>
+
+<!-- ── AI IN DRUG DISCOVERY ── -->
+<h3 style="color:#0d9488; margin: 28px 0 14px; font-size:1.1rem; letter-spacing:.03em;">AI in Drug Discovery</h3>
+
+<div style="display:grid; grid-template-columns: repeat(2,1fr); gap:14px; margin-bottom:24px;">
+  <div class="info-box" style="border-color:#0d9488; margin:0;">
+    <div class="info-title" style="color:#0d9488">Target ID &amp; Validation</div>
+    <p style="font-size:0.88rem;">AI analyses genomics and proteomics data to identify biological targets (genes/proteins) involved in disease. Accelerates understanding of disease mechanisms.</p>
+  </div>
+  <div class="info-box" style="border-color:#0d9488; margin:0;">
+    <div class="info-title" style="color:#0d9488">Hit &amp; Lead Generation</div>
+    <p style="font-size:0.88rem;">Virtual screening algorithms sift billions of molecules to find compounds that bind targets. Generative chemistry AI creates new molecular structures with desired properties.</p>
+  </div>
+  <div class="info-box" style="border-color:#26a69a; margin:0;">
+    <div class="info-title" style="color:#26a69a">Drug Repurposing</div>
+    <p style="font-size:0.88rem;">AI identifies approved drugs that can treat new diseases — reducing time and R&amp;D cost by leveraging existing safety data.</p>
+  </div>
+  <div class="info-box" style="border-color:#26a69a; margin:0;">
+    <div class="info-title" style="color:#26a69a">ADMET / Toxicity Prediction</div>
+    <p style="font-size:0.88rem;">AI models predict Absorption, Distribution, Metabolism, Excretion, and Toxicity — eliminating unsafe candidates early before synthesis.</p>
+  </div>
+  <div class="info-box" style="border-color:#00897b; margin:0; grid-column: 1 / -1;">
+    <div class="info-title" style="color:#00897b">Clinical Trial Optimisation</div>
+    <p style="font-size:0.88rem;">AI designs more efficient trials by optimising patient selection, stratifying by biomarkers, and reducing timelines. Potential to reduce the 85% failure rate.</p>
+  </div>
+</div>
+
+<!-- Exam tips -->
+<div class="info-box" style="border-color:#f57c00; background:#fff8f0;">
+  <div class="info-title" style="color:#f57c00">Exam Tips — Block 6</div>
+  <ol style="padding-left:18px;">
+    <li>Know the <strong>4 pipeline stages</strong> and what distinguishes each clinical phase (participants, duration, purpose, blinding)</li>
+    <li>For TPA023: be able to trace the <strong>logic chain</strong> — from α-subunit genetics → behavioural models → PET → Phase IIa → failure reason</li>
+    <li>For Lecanemab: memorise the <strong>5 outcomes and numbers</strong> (CDR-SB 27%; −59 centiloids; ADAS-Cog14 −1.44; ADCOMS −0.050; ADCS-ADL +2.0)</li>
+    <li>Be able to construct a <strong>FOR/AGAINST animal testing</strong> argument using the 3Rs and specific limitations of each alternative</li>
+    <li>Critical evaluation: the amyloid hypothesis is <strong>not disproved by Lecanemab</strong>, but the modest cognitive benefit despite massive amyloid clearance suggests other pathways are involved — name them (tau, neuroinflammation, synaptic loss)</li>
+  </ol>
+</div>

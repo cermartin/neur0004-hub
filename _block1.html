@@ -1,0 +1,234 @@
+<div class="section-header" style="border-color: #1976d2">
+  <span class="section-num" style="background:#1976d2; color:#fff">BLOCK 1</span>
+  <span class="section-title">Experimental Design, Data Analysis &amp; Statistics</span>
+</div>
+
+<!-- Examples box -->
+<div class="example-box">
+  <div class="example-title">Real Examples</div>
+  <ul>
+    <li><strong>Reaction time study:</strong> Students measured morning vs evening RT — used matched-pair t-test since the same subjects were measured under both conditions.</li>
+    <li><strong>Pseudo-replication:</strong> Recording multiple neurons from the same rat and treating each neuron as an independent data point — the true experimental unit is the animal, not the neuron.</li>
+    <li><strong>P-hacking:</strong> Running 20 different statistical tests on the same dataset until one gives P&lt;0.05 — expected by chance alone (0.05 × 20 = 1 false positive).</li>
+    <li><strong>NC3Rs in practice:</strong> Using <em>C. elegans</em> (302 neurons, fully mapped connectome) instead of mammals to Reduce animal use while still studying neural circuits.</li>
+  </ul>
+</div>
+
+<!-- Key definitions grid -->
+<div class="def-grid">
+
+  <div class="def-card">
+    <div class="def-term">Scientific Method</div>
+    <div class="def-body">Two models: (1) <strong>Linear</strong> — question → H0/H1 → falsify → collect/plot/analyse → interpret → answer. (2) <strong>Circular</strong> — question → hypotheses → peer discussion → test/falsify → peer review → statistics → new questions → repeat. The circular model is more realistic, moving from exploratory to confirmatory. <em>"There is no proof or absolute truth in science."</em></div>
+  </div>
+
+  <div class="def-card">
+    <div class="def-term">Hypothesis</div>
+    <div class="def-body">A statement that must be <strong>specific, testable, and measurable</strong>. Must be falsifiable OR give a clear decision between two alternative answers. A good question is specific, measurable, objective, meaningful, and open.</div>
+  </div>
+
+  <div class="def-card">
+    <div class="def-term">Experimental Design</div>
+    <div class="def-body">The plan for how to assign subjects to conditions to minimise bias and maximise power. Main types: <strong>Randomised, Matched Pair, Factorial</strong>. Must be chosen before data collection — dictates which statistical test is appropriate.</div>
+  </div>
+
+  <div class="def-card">
+    <div class="def-term">Null Hypothesis (H0)</div>
+    <div class="def-body">The default position — states there is <strong>no effect or no difference</strong> between groups. Statistics test whether evidence is strong enough to reject H0. You never "prove" H0; you either reject it or fail to reject it.</div>
+  </div>
+
+  <div class="def-card">
+    <div class="def-term">Alternative Hypothesis (H1)</div>
+    <div class="def-body">States that there <strong>is</strong> an effect or difference. Accepted when H0 is rejected. Should be defined before data collection — defining it after risks post-hoc rationalisation.</div>
+  </div>
+
+  <div class="def-card">
+    <div class="def-term">Power Analysis</div>
+    <div class="def-body">Determines the <strong>minimum sample size (N)</strong> needed to detect an effect of a given size with acceptable probability. Must be done <em>before</em> the experiment. Choosing N based on results is a form of bias and inflates false positive rates.</div>
+  </div>
+
+  <div class="def-card">
+    <div class="def-term">Pseudo-replication</div>
+    <div class="def-body">Treating <strong>non-independent observations as independent replicates</strong>. Inflates apparent N and massively increases false positive rate. Common forms: multiple neurons from one animal; multiple brain sections from one animal; cage effects; circadian time-series.</div>
+  </div>
+
+  <div class="def-card">
+    <div class="def-term">False Causality</div>
+    <div class="def-body">When a statistic shows an association between A and B, there are <strong>6 possible explanations</strong> — only one of which is direct causation (A causes B). Others include B causes A, a third variable C causes both, chance, etc. Statistics alone cannot establish causality.</div>
+  </div>
+
+</div>
+
+<!-- Experimental design types -->
+<h3 style="margin: 1.4rem 0 0.6rem; color:#1976d2; font-size:1rem; font-weight:700; letter-spacing:0.03em;">EXPERIMENTAL DESIGN TYPES</h3>
+
+<div class="info-box" style="border-color:#1976d2">
+  <div class="info-title" style="color:#1976d2">Randomised Design</div>
+  <p>Subjects are <strong>randomly assigned</strong> to treatment or control groups. Randomisation eliminates systematic bias. Two subtypes:</p>
+  <ul>
+    <li><strong>Completely randomised:</strong> pure random assignment with no grouping.</li>
+    <li><strong>Randomised block:</strong> subjects first grouped by a known confound (e.g. age, sex, litter) then randomised within blocks — reduces noise from that known variable.</li>
+  </ul>
+</div>
+
+<div class="info-box" style="border-color:#1976d2">
+  <div class="info-title" style="color:#1976d2">Matched Pair Design</div>
+  <p>Each subject is <strong>matched</strong> with another on key characteristics, or the same subject is measured under both conditions. Removes between-subject variability as a source of noise. Requires a <strong>matched-pair (paired) t-test</strong>. <em>Caution:</em> order of treatment delivery must be controlled or counterbalanced to avoid carry-over effects.</p>
+</div>
+
+<div class="info-box" style="border-color:#1976d2">
+  <div class="info-title" style="color:#1976d2">Factorial Design</div>
+  <p>Tests <strong>multiple factors simultaneously</strong> in a single experiment using a limited number of experimental units. More efficient than running separate experiments. Key advantage: allows detection of <strong>interaction effects</strong> (where the effect of one factor depends on the level of another, e.g. caffeine × time-of-day interaction on reaction time).</p>
+</div>
+
+<!-- Common errors -->
+<h3 style="margin: 1.4rem 0 0.6rem; color:#c62828; font-size:1rem; font-weight:700; letter-spacing:0.03em;">COMMON ERRORS &amp; PITFALLS</h3>
+
+<div class="info-box" style="border-color:#e53935">
+  <div class="info-title" style="color:#e53935">Data Dredging / P-hacking</div>
+  <p>Running <strong>many statistical tests on the same dataset</strong> until one returns P&lt;0.05, <em>without a prior hypothesis</em>. This is not a legitimate finding — at P&lt;0.05, one in every 20 tests will be significant purely by chance. Corrective measures include Bonferroni correction or pre-registration of hypotheses before data collection.</p>
+</div>
+
+<div class="info-box" style="border-color:#ef6c00">
+  <div class="info-title" style="color:#ef6c00">Data Trawling</div>
+  <p><strong>Repeating experiments</strong> until a significant result is obtained, without statistically compensating for the number of repeats. Each repeat increases the cumulative false positive rate. Differs from p-hacking in that whole experiments (not just analyses) are repeated. Requires correction for multiple comparisons across experiment runs.</p>
+</div>
+
+<div class="info-box" style="border-color:#e53935">
+  <div class="info-title" style="color:#e53935">Pseudo-replication</div>
+  <p>Treating <strong>non-independent observations as if they were independent</strong> experimental units. Inflates effective N, deflates standard error, and produces spuriously small P-values. Examples:</p>
+  <ul>
+    <li>Multiple neurons recorded from the same animal — animal is the experimental unit, not the neuron.</li>
+    <li>Multiple brain sections cut from one animal (hierarchical structure / litter effects).</li>
+    <li>Repeated measures correlated in time (circadian rhythms) or space (cage-mate effects).</li>
+  </ul>
+</div>
+
+<!-- Vocabulary table -->
+<h3 style="margin: 1.4rem 0 0.6rem; color:#1976d2; font-size:1rem; font-weight:700; letter-spacing:0.03em;">VOCABULARY</h3>
+
+<table class="compare-table">
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>Definition</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>False causality</strong></td>
+      <td>When a statistical association between A and B is found, there are 6 possible explanations — only one is direct causation. Statistics cannot distinguish between them alone.</td>
+    </tr>
+    <tr>
+      <td><strong>Transposed conditional</strong></td>
+      <td>"This man was hanged, therefore he is dead" ✓ is valid. "This man is dead, therefore he was hanged" ✗ is not — death has many causes. Reversing conditional probability is a logical fallacy.</td>
+    </tr>
+    <tr>
+      <td><strong>Experiment</strong></td>
+      <td>Imposes a treatment on subjects to observe a response. Researcher actively manipulates the independent variable.</td>
+    </tr>
+    <tr>
+      <td><strong>Observational study</strong></td>
+      <td>Observes subjects without any intervention. No manipulation of independent variables; researcher records naturally occurring variation.</td>
+    </tr>
+    <tr>
+      <td><strong>Independent variable</strong></td>
+      <td>The variable that is deliberately changed or controlled by the experimenter (e.g. drug dose, time of day).</td>
+    </tr>
+    <tr>
+      <td><strong>Dependent variable</strong></td>
+      <td>The variable measured to determine whether the independent variable had an effect (e.g. reaction time, spike rate).</td>
+    </tr>
+    <tr>
+      <td><strong>Experimental unit</strong></td>
+      <td>The smallest entity that can be randomly and independently assigned to a treatment — typically the animal or person, not sub-measurements from it.</td>
+    </tr>
+    <tr>
+      <td><strong>Sample</strong></td>
+      <td>The set of measurements actually recorded from experimental units. A subset drawn from the broader population.</td>
+    </tr>
+    <tr>
+      <td><strong>Sample size (N)</strong></td>
+      <td>The number of experimental units in the study. Determines statistical power. Must be justified by prior power analysis.</td>
+    </tr>
+    <tr>
+      <td><strong>Observation</strong></td>
+      <td>A single instance where data (the outcome) are recorded from one experimental unit.</td>
+    </tr>
+    <tr>
+      <td><strong>Population</strong></td>
+      <td>The full group to which the researcher wishes to generalise results. The sample is a subset of the population.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- T-test vs ANOVA comparison table -->
+<h3 style="margin: 1.4rem 0 0.6rem; color:#1976d2; font-size:1rem; font-weight:700; letter-spacing:0.03em;">STATISTICAL TESTS: T-TEST vs ANOVA</h3>
+
+<table class="compare-table">
+  <thead>
+    <tr>
+      <th>Test</th>
+      <th>When to use</th>
+      <th>Key concept</th>
+      <th>Variants</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Unpaired t-test</strong></td>
+      <td>Two <em>independent</em> groups (different subjects in each group)</td>
+      <td>Compares signal (difference between group means) to noise (within-group variability). P&lt;0.05 if signal/noise ratio is large enough.</td>
+      <td>Standard unpaired; Welch's (unequal variances)</td>
+    </tr>
+    <tr>
+      <td><strong>Paired t-test</strong></td>
+      <td>Two conditions measured on the <em>same subjects</em>, or subjects matched in pairs</td>
+      <td>Removes between-subject variance from error term, increasing sensitivity. Use when subjects are their own control (e.g. morning vs evening on same person).</td>
+      <td>Matched-pair t-test; within-subjects t-test</td>
+    </tr>
+    <tr>
+      <td><strong>One-way ANOVA</strong></td>
+      <td>Three or more independent groups; one factor</td>
+      <td>Uses differences in sample <em>variance</em> to compare groups. Avoids inflating false positive rate that would result from running multiple t-tests. Post-hoc tests needed to identify which pairs differ.</td>
+      <td>One-way ANOVA; Kruskal-Wallis (non-parametric)</td>
+    </tr>
+    <tr>
+      <td><strong>Two-way ANOVA</strong></td>
+      <td>Two factors simultaneously (e.g. caffeine AND time of day)</td>
+      <td>Tests main effects of each factor independently AND their interaction. More efficient than two one-way ANOVAs and uniquely reveals interactions.</td>
+      <td>Two-way ANOVA with/without interaction term</td>
+    </tr>
+    <tr>
+      <td><strong>Repeated measures ANOVA</strong></td>
+      <td>Same subjects measured under multiple conditions or time points</td>
+      <td>Equivalent of paired t-test extended to 3+ conditions. Removes between-subject variance, increasing power. Requires sphericity assumption.</td>
+      <td>One-way RM-ANOVA; mixed-design ANOVA</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- Exam traps -->
+<div class="trap-box">
+  <div class="trap-title">Exam Traps</div>
+  <ul>
+    <li><strong>Pseudo-replication is the most common error</strong> — always check whether data points are truly independent. Ask: "Could I have randomly assigned this unit to a different treatment?" If not, it is not an independent replicate.</li>
+    <li><strong>P&lt;0.05 does NOT prove causality</strong> — it only means the result is unlikely to have arisen by chance alone. Six explanations for an association exist; statistics cannot distinguish between them.</li>
+    <li><strong>Data dredging:</strong> If you run 20 tests on the same data, on average 1 will be significant purely by chance (0.05 × 20 = 1). A hypothesis must exist <em>before</em> the analysis.</li>
+    <li><strong>Transposed conditional fallacy:</strong> "Hanged → dead" is valid; "dead → hanged" is not. Never reverse a conditional probability — the directions are not equivalent.</li>
+  </ul>
+</div>
+
+<!-- Essay guide -->
+<div class="answer-guide">
+  <div class="answer-guide-title">How to answer: Design an experiment</div>
+  <ol>
+    <li><strong>Define the question and hypotheses</strong> — state H0 (no effect) and H1 (effect exists) in specific, measurable terms before anything else.</li>
+    <li><strong>State experimental design type and justify</strong> — e.g. "Randomised block design because subjects differ in age, which is a known confound; blocking by age removes this variance."</li>
+    <li><strong>Identify independent and dependent variables</strong> — be precise: state units of measurement for the dependent variable.</li>
+    <li><strong>Describe controls and how bias is eliminated</strong> — mention blind/double-blind procedure, randomisation, placebo controls, and how the control group differs from the experimental group.</li>
+    <li><strong>State the statistical test and justify it</strong> — T-test if comparing 2 groups; ANOVA if 3 or more groups or multiple factors. Specify paired vs unpaired based on design. Mention power analysis to justify N.</li>
+    <li><strong>Mention NC3Rs compliance</strong> — Replace (use lower organisms or in vitro where possible), Reduce (power analysis to minimise N), Refine (minimise suffering).</li>
+    <li><strong>Acknowledge uncontrolled variables</strong> — state which variables could not be controlled, declare them explicitly, and explain how they restrict the ability to generalise results. Uncontrolled variables do not invalidate the experiment if declared.</li>
+  </ol>
+</div>

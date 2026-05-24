@@ -1,0 +1,713 @@
+<style>
+/* ── NEUR0004 FLASHCARD PANEL SCOPED STYLES ── */
+#fc-root {
+  --fc-bg: #0f0f13;
+  --fc-surface: #1a1a24;
+  --fc-surface2: #22223a;
+  --fc-text: #f0f0f5;
+  --fc-muted: #8888aa;
+  --fc-border: #33334a;
+  --fc-radius: 14px;
+  --fc-accent: #7c3aed;
+  background: var(--fc-bg);
+  color: var(--fc-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  padding: 0;
+}
+
+#fc-root * { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── SCREENS ── */
+#fc-root .fc-screen { display: none; padding: 2rem; max-width: 860px; margin: 0 auto; width: 100%; }
+#fc-root .fc-screen.fc-active { display: block; }
+
+/* ── LANDING ── */
+#fc-landing h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.3rem; }
+#fc-landing h1 span { color: var(--fc-accent); }
+#fc-landing .fc-subtitle { color: var(--fc-muted); margin-bottom: 2rem; font-size: 0.95rem; }
+.fc-controls-row { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; align-items: center; }
+.fc-controls-row .fc-count-label { color: var(--fc-muted); font-size: 0.85rem; margin-right: auto; }
+.fc-sm-btn { padding: 0.35rem 0.9rem; border-radius: 8px; border: 1px solid var(--fc-border); background: var(--fc-surface2); color: var(--fc-text); font-size: 0.82rem; cursor: pointer; transition: background 0.15s; }
+.fc-sm-btn:hover { background: var(--fc-border); }
+.fc-topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.75rem; margin-bottom: 2rem; }
+.fc-topic-card { border: 2px solid var(--fc-border); border-radius: var(--fc-radius); padding: 1rem 1.1rem; cursor: pointer; transition: border-color 0.15s, background 0.15s; background: var(--fc-surface); }
+.fc-topic-card:hover { border-color: var(--fc-accent); }
+.fc-topic-card.fc-selected { border-color: var(--fc-accent); background: color-mix(in srgb, var(--fc-accent) 12%, var(--fc-surface)); }
+.fc-topic-card .tc-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
+.fc-topic-card .tc-count { font-size: 0.8rem; color: var(--fc-muted); }
+.fc-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 0.5rem; flex-shrink: 0; }
+.fc-start-row { display: flex; align-items: center; gap: 1rem; padding-bottom: 3rem; }
+#fc-start-btn { padding: 0.75rem 2.2rem; border-radius: 10px; border: none; background: var(--fc-accent); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
+#fc-start-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+#fc-start-btn:not(:disabled):hover { opacity: 0.85; }
+#fc-selected-info { color: var(--fc-muted); font-size: 0.88rem; }
+
+/* ── EXAM ── */
+#fc-exam { max-width: 700px; }
+.fc-progress-wrap { height: 5px; background: var(--fc-surface2); border-radius: 3px; margin-bottom: 1rem; }
+.fc-progress-bar { height: 100%; background: var(--fc-accent); border-radius: 3px; transition: width 0.4s ease; }
+.fc-exam-meta { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.fc-badge { font-size: 0.74rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 20px; letter-spacing: 0.4px; border: 1px solid; }
+.fc-badge-topic { background: color-mix(in srgb, var(--fc-accent) 20%, transparent); color: var(--fc-accent); border-color: var(--fc-accent); }
+.fc-badge-section { background: var(--fc-surface2); color: var(--fc-muted); border-color: var(--fc-border); }
+.fc-badge-counter { background: var(--fc-surface2); color: var(--fc-muted); border-color: var(--fc-border); margin-left: auto; }
+
+/* ── CARD 3D ── */
+.fc-card-scene { width: 100%; height: 280px; perspective: 1000px; cursor: pointer; margin-bottom: 1.2rem; }
+.fc-card-3d { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4,0,0.2,1); }
+.fc-card-scene.fc-flipped .fc-card-3d { transform: rotateY(180deg); }
+.fc-card-face { position: absolute; inset: 0; border-radius: var(--fc-radius); padding: 2rem; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--fc-border); }
+.fc-card-front { background: var(--fc-surface); }
+.fc-card-back { background: var(--fc-surface2); transform: rotateY(180deg); }
+.fc-card-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--fc-muted); margin-bottom: 0.8rem; }
+.fc-card-question { font-size: 1.2rem; font-weight: 600; line-height: 1.5; }
+.fc-card-answer { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.3; }
+.fc-card-hint { font-size: 0.83rem; color: var(--fc-muted); line-height: 1.5; margin-top: 0.6rem; max-width: 90%; }
+.fc-flip-hint { text-align: center; color: var(--fc-muted); font-size: 0.8rem; margin-bottom: 1rem; }
+
+/* ── RATING ── */
+.fc-rating-area { display: none; }
+.fc-rating-area.fc-visible { display: block; }
+.fc-rating-label { text-align: center; color: var(--fc-muted); font-size: 0.82rem; margin-bottom: 0.75rem; }
+.fc-rating-btns { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+.fc-r-btn { padding: 0.55rem 1.1rem; border-radius: 10px; border: 1px solid var(--fc-border); background: var(--fc-surface); color: var(--fc-text); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.fc-r-btn:hover { border-color: var(--fc-accent); background: var(--fc-surface2); }
+.fc-r-btn.r5 { border-color: #16a34a; } .fc-r-btn.r5:hover { background: #16a34a22; }
+.fc-r-btn.r4 { border-color: #65a30d; } .fc-r-btn.r4:hover { background: #65a30d22; }
+.fc-r-btn.r3 { border-color: #ca8a04; } .fc-r-btn.r3:hover { background: #ca8a0422; }
+.fc-r-btn.r2 { border-color: #ea580c; } .fc-r-btn.r2:hover { background: #ea580c22; }
+.fc-r-btn.r1 { border-color: #dc2626; } .fc-r-btn.r1:hover { background: #dc262622; }
+.fc-r-btn.r-bad { border-color: #555577; color: var(--fc-muted); font-size: 0.78rem; padding: 0.45rem 0.8rem; }
+.fc-r-btn.r-bad:hover { border-color: #16a34a; color: #16a34a; background: #16a34a11; }
+
+/* ── SCORE ── */
+#fc-score { max-width: 760px; }
+#fc-score h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.3rem; }
+#fc-score .fc-subtitle { color: var(--fc-muted); margin-bottom: 2rem; }
+.fc-score-big { font-size: 4rem; font-weight: 900; line-height: 1; margin-bottom: 0.3rem; }
+.fc-score-sub { color: var(--fc-muted); font-size: 0.9rem; margin-bottom: 2rem; }
+.fc-breakdown-grid { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.fc-bk-cell { flex: 1; min-width: 90px; background: var(--fc-surface); border: 1px solid var(--fc-border); border-radius: 10px; padding: 0.75rem 1rem; text-align: center; }
+.fc-bk-cell .bk-label { font-size: 0.75rem; color: var(--fc-muted); margin-bottom: 0.25rem; }
+.fc-bk-cell .bk-val { font-size: 1.5rem; font-weight: 800; }
+.fc-review-section-title { font-size: 0.82rem; font-weight: 700; color: var(--fc-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+.fc-review-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
+.fc-review-item { background: var(--fc-surface); border: 1px solid var(--fc-border); border-radius: 10px; padding: 0.8rem 1rem; display: flex; gap: 0.75rem; align-items: flex-start; }
+.fc-ri-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.fc-ri-body { flex: 1; }
+.fc-ri-q { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.15rem; }
+.fc-ri-a { font-size: 0.8rem; color: var(--fc-muted); }
+.fc-ri-rating { font-size: 0.75rem; font-weight: 700; margin-left: auto; padding: 0.2rem 0.5rem; border-radius: 6px; white-space: nowrap; align-self: flex-start; border: 1px solid; }
+.fc-score-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; padding-bottom: 3rem; }
+.fc-btn-primary { padding: 0.7rem 1.8rem; border-radius: 10px; border: none; background: var(--fc-accent); color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+.fc-btn-primary:hover { opacity: 0.85; }
+.fc-btn-secondary { padding: 0.7rem 1.4rem; border-radius: 10px; border: 1px solid var(--fc-border); background: var(--fc-surface); color: var(--fc-text); font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.fc-btn-secondary:hover { background: var(--fc-surface2); }
+
+@media (max-width: 500px) {
+  .fc-card-scene { height: 240px; }
+  .fc-card-question { font-size: 1rem; }
+  .fc-card-answer { font-size: 1.3rem; }
+  .fc-r-btn { padding: 0.5rem 0.75rem; font-size: 0.8rem; }
+}
+</style>
+
+<div id="fc-root">
+
+  <!-- ═══ LANDING ═══ -->
+  <div id="fc-landing" class="fc-screen fc-active">
+    <h1>NEUR0004 <span>Flashcards</span></h1>
+    <p class="fc-subtitle">Select one or more topics, then flip through the cards and rate yourself.</p>
+
+    <div class="fc-controls-row">
+      <span class="fc-count-label" id="fc-count-label">0 topics selected</span>
+      <button class="fc-sm-btn" onclick="fcSelectAll()">Select all</button>
+      <button class="fc-sm-btn" onclick="fcDeselectAll()">Deselect all</button>
+    </div>
+
+    <div class="fc-topic-grid" id="fc-topic-grid"></div>
+
+    <div class="fc-start-row">
+      <button id="fc-start-btn" disabled onclick="fcStartSession()">Start Session</button>
+      <span id="fc-selected-info"></span>
+    </div>
+  </div>
+
+  <!-- ═══ EXAM ═══ -->
+  <div id="fc-exam" class="fc-screen">
+    <div class="fc-progress-wrap"><div class="fc-progress-bar" id="fc-bar"></div></div>
+    <div class="fc-exam-meta">
+      <span class="fc-badge fc-badge-topic" id="fc-badge-topic"></span>
+      <span class="fc-badge fc-badge-section" id="fc-badge-section"></span>
+      <span class="fc-badge fc-badge-counter" id="fc-badge-counter"></span>
+    </div>
+
+    <div class="fc-card-scene" id="fc-scene" onclick="fcFlipCard()">
+      <div class="fc-card-3d" id="fc-card-3d">
+        <div class="fc-card-face fc-card-front">
+          <div class="fc-card-label">Question</div>
+          <div class="fc-card-question" id="fc-card-question"></div>
+        </div>
+        <div class="fc-card-face fc-card-back">
+          <div class="fc-card-label">Answer</div>
+          <div class="fc-card-answer" id="fc-card-answer"></div>
+          <div class="fc-card-hint" id="fc-card-hint"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="fc-flip-hint" id="fc-flip-hint">Click card to reveal answer</p>
+
+    <div class="fc-rating-area" id="fc-rating-area">
+      <p class="fc-rating-label">How well did you know this?</p>
+      <div class="fc-rating-btns">
+        <button class="fc-r-btn r-bad" onclick="fcRate(0)">Bad card</button>
+        <button class="fc-r-btn r1" onclick="fcRate(1)">Missed it</button>
+        <button class="fc-r-btn r2" onclick="fcRate(2)">A little</button>
+        <button class="fc-r-btn r3" onclick="fcRate(3)">Partial</button>
+        <button class="fc-r-btn r4" onclick="fcRate(4)">Got it</button>
+        <button class="fc-r-btn r5" onclick="fcRate(5)">Nailed it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCORE ═══ -->
+  <div id="fc-score" class="fc-screen">
+    <h2>Session Complete</h2>
+    <p class="fc-subtitle" id="fc-score-subtitle"></p>
+    <div class="fc-score-big" id="fc-score-pct"></div>
+    <p class="fc-score-sub">weighted score</p>
+    <div class="fc-breakdown-grid" id="fc-breakdown-grid"></div>
+    <div class="fc-review-section-title" id="fc-review-title"></div>
+    <div class="fc-review-list" id="fc-review-list"></div>
+    <div class="fc-score-actions">
+      <button class="fc-btn-primary" onclick="fcDownloadResults()">Download JSON</button>
+      <button class="fc-btn-secondary" onclick="fcRetryMissed()">Retry missed</button>
+      <button class="fc-btn-secondary" onclick="fcRestartSame()">Retry same topics</button>
+      <button class="fc-btn-secondary" onclick="fcGoHome()">Back to topics</button>
+    </div>
+  </div>
+
+</div><!-- #fc-root -->
+
+<script>
+(function() {
+// ═══════════════════════════════════════════════════
+// DECKS DATA
+// ═══════════════════════════════════════════════════
+const DECKS = [
+  {
+    topic: "Experimental Design",
+    colour: "#2563eb",
+    cards: [
+      { id: "ED_001", front: "What are the two models of the scientific method?", back: "Linear and Circular", hint: "Linear: question→hypothesis→test→answer. Circular: more realistic — results pose new questions, iterative process.", section: "Scientific Method" },
+      { id: "ED_002", front: "What is the Null Hypothesis (H0)?", back: "No difference / no effect", hint: "The hypothesis we try to FALSIFY. E.g. 'No difference between morning and evening reaction times.'", section: "Hypothesis" },
+      { id: "ED_003", front: "What is falsifiability?", back: "A hypothesis must be testable and potentially provable wrong", hint: "Karl Popper: if a hypothesis cannot be disproven, it is not scientific.", section: "Hypothesis" },
+      { id: "ED_004", front: "What are the 3 types of experimental design?", back: "Randomised, Matched Pair, Factorial", hint: "Randomised: random assignment. Matched pair: same subject/paired subjects. Factorial: multiple factors at once.", section: "Design Types" },
+      { id: "ED_005", front: "What are NC3Rs?", back: "Replace, Reduce, Refine", hint: "Principles for ethical use of animals in research. Replace = use alternatives. Reduce = fewer animals. Refine = less suffering.", section: "Ethics" },
+      { id: "ED_006", front: "What is pseudo-replication?", back: "Treating non-independent observations as independent replicates", hint: "Example: recording 10 neurons from the same rat and treating each neuron as n=1. The rat is the experimental unit, not the neuron.", section: "Common Errors" },
+      { id: "ED_007", front: "What is p-hacking / data dredging?", back: "Running many statistical tests until P<0.05 is found, without a prior hypothesis", hint: "If you run 20 tests, expect 1 to be significant by chance (0.05 × 20 = 1). You must state your hypothesis FIRST.", section: "Common Errors" },
+      { id: "ED_008", front: "What is the transposed conditional fallacy?", back: "Inferring A from B when only B from A is valid", hint: "'This man was hanged so he is dead' ✓. 'This man is dead, therefore he was hanged' ✗ — there are many other ways to die.", section: "Vocabulary" },
+      { id: "ED_009", front: "What is the difference between an independent and dependent variable?", back: "Independent = what you change; Dependent = what you measure", hint: "In a drug trial: drug dose = independent (you control it). Blood pressure = dependent (you measure it).", section: "Vocabulary" },
+      { id: "ED_010", front: "What is a power analysis used for?", back: "To determine the minimum sample size needed to detect an effect", hint: "Do this BEFORE the experiment. Underpowered studies miss real effects; overpowered studies waste resources/animals.", section: "Design Types" },
+      { id: "ED_011", front: "What is a factorial design?", back: "Compares multiple factors simultaneously with limited experimental units", hint: "E.g. testing caffeine (yes/no) AND time of day (morning/evening) in one experiment — 4 groups instead of 2 separate experiments.", section: "Design Types" },
+      { id: "ED_012", front: "What does 'uncontrolled variables restrict the ability to generalise' mean?", back: "Results may only apply to the specific conditions tested", hint: "E.g. if you only tested men aged 20-25 in one lab, you can't generalise to all humans. Must be declared, not hidden.", section: "Data Analysis" }
+    ]
+  },
+  {
+    topic: "Statistics: T-test & ANOVA",
+    colour: "#0891b2",
+    cards: [
+      { id: "ST_001", front: "What does a T-test compare?", back: "Signal (group difference) ÷ Noise (within-group variability)", hint: "If signal/noise ratio is large enough → statistically significant. Like asking: is the effect bigger than the background variation?", section: "T-test" },
+      { id: "ST_002", front: "What does P<0.05 mean?", back: "Less than 5% probability the result occurred by chance alone", hint: "It does NOT prove causality. It just means the result is unlikely to be a random fluke. Still a 5% chance it is!", section: "Significance" },
+      { id: "ST_003", front: "When do you use a paired vs unpaired T-test?", back: "Paired: same subject measured twice or matched pairs. Unpaired: two independent groups.", hint: "Morning vs evening RT on the same students = paired. Drug vs placebo on different people = unpaired.", section: "T-test" },
+      { id: "ST_004", front: "What does ANOVA stand for?", back: "ANalysis Of VAriance", hint: "Uses differences in sample variance to compare groups. Can handle more than 2 groups simultaneously.", section: "ANOVA" },
+      { id: "ST_005", front: "Why use ANOVA instead of multiple T-tests?", back: "Multiple T-tests inflate the false positive rate", hint: "If you run 3 T-tests at P<0.05, your actual error rate is ~14% not 5%. ANOVA keeps it at 5%.", section: "ANOVA" },
+      { id: "ST_006", front: "What is a one-way vs two-way ANOVA?", back: "One-way: one factor. Two-way: two factors (and their interaction).", hint: "One-way: does caffeine affect RT? Two-way: does caffeine AND time of day affect RT, and do they interact?", section: "ANOVA" },
+      { id: "ST_007", front: "What is repeated measures analysis?", back: "Same subjects tested under multiple conditions (controls for individual differences)", hint: "If same students do morning AND evening sessions — that's repeated measures. More powerful than between-subjects.", section: "ANOVA" },
+      { id: "ST_008", front: "How can you increase statistical confidence in a result?", back: "Increase signal (larger effect size) OR reduce noise (less variability, larger N)", hint: "Larger N reduces the standard error. Standardising conditions reduces variability. Both make your signal/noise ratio bigger.", section: "T-test" },
+      { id: "ST_009", front: "What is data trawling?", back: "Repeating experiments without compensating for multiple comparisons", hint: "Different from p-hacking (one dataset, many tests). Data trawling = running the same experiment many times and picking the significant one.", section: "Errors" },
+      { id: "ST_010", front: "What does 'statistically significant' NOT tell you?", back: "Effect size, practical importance, or causation", hint: "A tiny meaningless difference can be statistically significant with large N. Always ask: HOW BIG is the effect?", section: "Significance" }
+    ]
+  },
+  {
+    topic: "Alzheimer's Disease",
+    colour: "#8e24aa",
+    cards: [
+      { id: "AD_001", front: "What are the two pathological hallmarks of Alzheimer's disease?", back: "Amyloid plaques and neurofibrillary tau tangles", hint: "Amyloid-β accumulates outside cells. Hyperphosphorylated tau forms tangles inside neurons.", section: "Pathology" },
+      { id: "AD_002", front: "What does GWAS stand for and what does it do?", back: "Genome-Wide Association Study — identifies DNA variants associated with disease", hint: "Compares DNA of thousands of patients vs controls. Finds SNPs more common in patients. Uses blood/skin cells, not brain.", section: "GWAS" },
+      { id: "AD_003", front: "Why do GWAS use blood or skin cells rather than brain tissue?", back: "Brain tissue is only available post-mortem; blood/skin cells are accessible from living patients", hint: "The DNA sequence is the same in all cells — so blood cells can reveal genetic risk for brain diseases.", section: "GWAS" },
+      { id: "AD_004", front: "What is NFKB1 and its role in Alzheimer's?", back: "Transcription factor that drives neuroinflammatory gene expression", hint: "NF-κB activates expression of cytokines (IL1B, TNF-α) in microglia and astrocytes → chronic neuroinflammation in AD.", section: "Key Genes" },
+      { id: "AD_005", front: "What is IL1B and its role in neurodegeneration?", back: "Pro-inflammatory cytokine that induces glial activation and synaptic dysfunction", hint: "Elevated in AD post-mortem brains. Activates microglia and astrocytes. Contributes to synapse damage.", section: "Key Genes" },
+      { id: "AD_006", front: "What is C1QA and how does it damage synapses in AD?", back: "Complement component that tags synapses for microglial elimination — causing aberrant synapse pruning", hint: "C1QA normally tags debris/pathogens. In early AD, it wrongly tags healthy synapses → microglia eliminate them → synapse loss → memory problems.", section: "Key Genes" },
+      { id: "AD_007", front: "What is WebGestalt used for?", back: "Pathway analysis — maps a list of GWAS genes to known biological pathways", hint: "Input: list of genes. Output: enriched pathways (e.g. complement cascade, immune response). Helps interpret what GWAS hits mean biologically.", section: "Bioinformatics" },
+      { id: "AD_008", front: "What is the key limitation of GWAS findings?", back: "GWAS shows ASSOCIATION, not causation", hint: "A SNP being more common in AD patients does not mean it causes AD. Many genetic associations have unknown mechanisms.", section: "GWAS" },
+      { id: "AD_009", front: "What is the difference between NFKB1 and IL1B mechanistically?", back: "NFKB1 is the transcription factor (upstream); IL1B is the cytokine it produces (downstream effector)", hint: "NFKB1 drives expression of IL1B among other inflammatory genes. Blocking NFKB1 would reduce IL1B and many other inflammatory mediators.", section: "Key Genes" },
+      { id: "AD_010", front: "How does C1QA differ from NFKB1 and IL1B in its mechanism?", back: "C1QA acts via the complement cascade (synapse elimination), not inflammation per se", hint: "C1QA is about aberrant pruning. NFKB1/IL1B are about neuroinflammation. Both contribute to AD but through different routes.", section: "Key Genes" }
+    ]
+  },
+  {
+    topic: "History of Cognitive Neuroscience",
+    colour: "#f57c00",
+    cards: [
+      { id: "HCN_001", front: "What was the ancient Greek/Roman theory of brain function?", back: "All brain function located in ventricles; body controlled by 'humours'", hint: "Humours: blood, phlegm, yellow bile, black bile. Disease = imbalance of humours. Brain was secondary to heart for some thinkers.", section: "Antiquity" },
+      { id: "HCN_002", front: "What did Willis contribute to neuroscience (17th century)?", back: "Proposed brain TISSUE (not ventricles) is responsible for function; noted bigger cortex = smarter animal", hint: "Willis injected wax into ventricles to map them, but concluded function lay in the tissue itself — revolutionary at the time.", section: "Renaissance" },
+      { id: "HCN_003", front: "What is phrenology and why is it wrong?", back: "Pseudoscience: skull shape reveals personality/mental traits", hint: "Wrong because skull shape doesn't reflect brain shape or function. BUT it stimulated the idea that different brain regions have different functions.", section: "Phrenology" },
+      { id: "HCN_004", front: "What did Fritsch & Hitzig discover?", back: "Electrical stimulation of specific cortical areas produces specific movements — identified motor cortex", hint: "Used gentle stimulation on dogs with precise lesions. Amount of tissue destroyed correlates with size of motor deficit.", section: "Cortical Localisation" },
+      { id: "HCN_005", front: "Who is H.M. and what was his deficit?", back: "Henry Molaison — bilateral temporal lobe removal → anterograde amnesia (cannot form new episodic memories)", hint: "Anterograde = after the insult. He could not remember anything new but retained old memories and procedural skills.", section: "Famous Patients" },
+      { id: "HCN_006", front: "What memory types were PRESERVED in H.M.?", back: "Short-term memory, procedural/motor learning, language comprehension, conditioning, priming", hint: "He improved at mirror tracing task each day despite having no memory of previous sessions — procedural learning intact.", section: "Famous Patients" },
+      { id: "HCN_007", front: "What does H.M.'s case tell us about the hippocampus?", back: "Hippocampus is required for forming new episodic memories but NOT for procedural memory or short-term memory", hint: "Hippocampus = 'gateway' for long-term episodic memory consolidation. Not needed for skills or immediate memory.", section: "Famous Patients" },
+      { id: "HCN_008", front: "Who is Clive Wearing and what is significant about his case?", back: "Dense amnesic since encephalitis 1985 — repeatedly writes 'now awake for the first time' every few minutes", hint: "Demonstrates the link between memory and consciousness. No new episodic memories = no continuous conscious experience.", section: "Famous Patients" },
+      { id: "HCN_009", front: "What are the 6 symptoms of Kluver-Bucy syndrome?", back: "Docility, Hypo-emotionality, Hyper-sexuality, Visual agnosia, Hyper-orality, Amnesia", hint: "From temporal lobectomy in rhesus monkeys (1937/38). Mnemonic: Don't Have Sex; Visually Hoarding Amphibians → D-H-S-V-H-A", section: "Kluver-Bucy" },
+      { id: "HCN_010", front: "What brain region does Kluver-Bucy syndrome implicate?", back: "Temporal lobe (specifically amygdala + hippocampus)", hint: "Temporal lobectomy → emotion AND memory deficits → temporal lobe contains structures critical for both.", section: "Kluver-Bucy" },
+      { id: "HCN_011", front: "What is anterograde vs retrograde amnesia?", back: "Anterograde = cannot form NEW memories after injury. Retrograde = lost memories FROM BEFORE injury.", hint: "H.M. had severe anterograde amnesia. Some retrograde amnesia is also common. The hippocampus is mainly involved in anterograde.", section: "Memory" },
+      { id: "HCN_012", front: "What is the difference between episodic and semantic memory?", back: "Episodic: personal events with time/place context. Semantic: general facts/knowledge.", hint: "H.M. lost episodic but retained semantic. 'What I had for breakfast' (episodic) vs 'Paris is the capital of France' (semantic).", section: "Memory" }
+    ]
+  },
+  {
+    topic: "History of Bioelectricity",
+    colour: "#d97706",
+    cards: [
+      { id: "HB_001", front: "What did Galvani discover and what was wrong with his interpretation?", back: "Discovered muscle electricity BUT mistakenly credited the metal — the frog leg itself was the electrolyte", hint: "Galvani thought metal was the source of 'animal electricity'. Actually the frog leg tissue was the conductor. Still started the field.", section: "Galvani" },
+      { id: "HB_002", front: "What is the membrane theory of neurons?", back: "A membrane separates intracellular and extracellular ions, creating a potential difference", hint: "Before this: no one knew why there was a voltage across cells. Membrane theory explained the resting potential.", section: "Membrane Theory" },
+      { id: "HB_003", front: "Why did Hodgkin & Huxley use the squid giant axon?", back: "It is large enough to insert electrodes directly — impossible in small mammalian neurons", hint: "Squid giant axon can be up to 1mm diameter. Human axons are ~1μm. The size made direct recording and voltage clamping feasible.", section: "Hodgkin & Huxley" },
+      { id: "HB_004", front: "What is the voltage clamp technique?", back: "Holds membrane voltage constant while measuring the current needed to maintain that voltage", hint: "Separates Na+ and K+ currents. By holding voltage fixed, you can measure ionic currents directly. Nobel Prize 1963.", section: "Hodgkin & Huxley" },
+      { id: "HB_005", front: "What two ion currents did Hodgkin & Huxley identify?", back: "Na+ current (depolarisation/inward) and K+ current (repolarisation/outward)", hint: "Na+ rushes in → depolarisation (upswing of AP). K+ flows out → repolarisation (downswing). Current was NOT linear — it was exponential.", section: "Hodgkin & Huxley" },
+      { id: "HB_006", front: "What is a tetrode and what is its limitation?", back: "4-channel electrode for spike sorting — but you only record from the tip, so exact location is unknown", hint: "4 channels allow you to assign spikes to individual neurons (spike sorting by waveform). But spatial resolution is poor.", section: "Electrophysiology" },
+      { id: "HB_007", front: "What advantage do silicon probes have over tetrodes?", back: "Multiple recording sites along shank → precise anatomical location + record many neurons simultaneously", hint: "Silicon probes (e.g. Neuropixels) can have hundreds of recording sites — know exactly which layer you're in.", section: "Electrophysiology" },
+      { id: "HB_008", front: "Why does extracellular recording show an inverted action potential?", back: "Outside the cell goes NEGATIVE when inside depolarises (positive ions rush in)", hint: "Recording outside: when Na+ rushes into cell, the outside loses positive charge → outside becomes transiently negative.", section: "Electrophysiology" }
+    ]
+  },
+  {
+    topic: "Schizophrenia",
+    colour: "#e53935",
+    cards: [
+      { id: "SCZ_001", front: "What are positive symptoms of schizophrenia?", back: "Hallucinations, delusions, disorganised speech/behaviour, thought disorder", hint: "Positive = added to normal function. Hallucinations: hearing voices. Delusions: fixed false beliefs. Disorganised: incoherent speech.", section: "Symptoms" },
+      { id: "SCZ_002", front: "What are negative symptoms of schizophrenia?", back: "Alogia, flat affect, avolition, anhedonia, social withdrawal", hint: "Negative = removed from normal function. Alogia = poverty of speech. Avolition = lack of motivation. Flat affect = no emotional expression.", section: "Symptoms" },
+      { id: "SCZ_003", front: "What are the key DSM-V statistics for schizophrenia?", back: "1% prevalence, mean duration 15 years, 5-10% suicide rate", hint: "Also: higher morbidity and mortality overall. First episode of psychosis = operational diagnosis.", section: "Epidemiology" },
+      { id: "SCZ_004", front: "What is the dopamine hypothesis of schizophrenia?", back: "Excess D2 receptor activity → impaired salience (cannot filter importance of information)", hint: "Evidence: D2 receptor blockers (antipsychotics) reduce positive symptoms. GWAS found DRD2 variants.", section: "Neurotransmitters" },
+      { id: "SCZ_005", front: "What is the glutamate hypothesis of schizophrenia?", back: "Fewer dendritic spines → fewer synapses → abnormal NMDA receptor function", hint: "Evidence: ketamine (NMDA blocker) causes transient schizophrenia-like symptoms. GWAS hits implicate synaptic proteins.", section: "Neurotransmitters" },
+      { id: "SCZ_006", front: "What structural brain changes occur in schizophrenia?", back: "Enlarged ventricles, reduced grey matter (prefrontal + temporal), reduced hippocampal volume", hint: "These are group differences — not every patient shows all changes. Visible on MRI.", section: "Biology" },
+      { id: "SCZ_007", front: "What GWAS finding supported both the dopamine and glutamate hypotheses?", back: "DRD2 (D2 receptor gene) variants identified — implicates synapse and dopamine system", hint: "DRD2 variants increase SCZ risk. Since D2 receptors are at synapses, this also supports the synaptic/glutamate view.", section: "Genetics" },
+      { id: "SCZ_008", front: "What is the heritability of schizophrenia?", back: "~80% — strong genetic component; ~50% concordance in identical twins", hint: "If identical twin has SCZ → ~50% chance the other does too (not 100%, so environment also matters).", section: "Genetics" },
+      { id: "SCZ_009", front: "What is psychosis?", back: "Loss of contact with reality — hallucinations (false perceptions) + delusions (false beliefs)", hint: "Not unique to SCZ — can occur in bipolar disorder, depression, substance use. SCZ diagnosis = first episode of psychosis.", section: "Psychosis" },
+      { id: "SCZ_010", front: "How do antipsychotics work and what do they treat?", back: "Block D2 receptors → mainly reduce positive symptoms; negative/cognitive symptoms poorly treated", hint: "First-generation antipsychotics (haloperidol): D2 blockers. Second-generation (clozapine): also affect serotonin. Negative symptoms remain a challenge.", section: "Treatment" }
+    ]
+  },
+  {
+    topic: "Autism Spectrum Disorder",
+    colour: "#c026d3",
+    cards: [
+      { id: "ASD_001", front: "What is the twin concordance for ASD?", back: "Identical twins: 80-90%. Non-identical twins/siblings: ~10-20%.", hint: "High identical twin concordance → strong genetic component. Not 100% → environment also plays a role.", section: "Genetics" },
+      { id: "ASD_002", front: "What are the two core diagnostic criteria for ASD (DSM-5)?", back: "1. Impaired social communication/interaction. 2. Restricted/obsessive interests and behaviours.", hint: "Both must be present. Previously a triad (social, communication, repetitive) — now simplified to a diad. Language impairment removed.", section: "Diagnosis" },
+      { id: "ASD_003", front: "What are the three syndromic forms of ASD?", back: "Rett (MECP2), Tuberous sclerosis (TSC1/TSC2), Fragile X (FMR1)", hint: "Each caused by single gene mutation. ~80%, ~40%, ~30% of affected individuals are autistic respectively.", section: "Genetics" },
+      { id: "ASD_004", front: "What does MECP2 do in Rett syndrome?", back: "Encodes a protein that binds methylated cytosines in DNA — regulates gene expression", hint: "MECP2 on X chromosome. Rett syndrome mainly affects girls (boys with mutation usually die in utero). Leads to severe neurological problems.", section: "Syndromic Forms" },
+      { id: "ASD_005", front: "What does FMR1 do in Fragile X?", back: "Encodes a protein that regulates protein synthesis at the synapse", hint: "Without FMR1 protein, synapses are flooded with proteins → abnormal synaptic development. ~30% of Fragile X individuals are autistic.", section: "Syndromic Forms" },
+      { id: "ASD_006", front: "What DSM-5 change was made to ASD diagnosis?", back: "Asperger syndrome removed (now just high/low functioning autism); language impairment removed from criteria", hint: "Now a 'diad' not 'triad'. This led to broader diagnosis and contributed to apparent prevalence increase.", section: "Diagnosis" },
+      { id: "ASD_007", front: "What is 'theory of mind' deficit in ASD?", back: "Difficulty understanding what others are thinking/feeling — 'mind blindness'", hint: "Baron-Cohen's Sally-Anne test: ASD children often fail to attribute false beliefs to others. They assume others know what they know.", section: "Core Features" },
+      { id: "ASD_008", front: "What is regression in ASD?", back: "20-30% show dramatic developmental regression in 2nd year — e.g. loss of language, eye contact", hint: "Most develop normally in 1st year. Then show regression. Most if not all show SOME regression (e.g. stopping eye contact).", section: "Variable Features" },
+      { id: "ASD_009", front: "What are savant skills?", back: "'Islands of ability in sea of disability' — isolated special skills in memory, calculation, music, drawing", hint: "Prodigious savants (extraordinary skills) are rare; >50% are ASD. Examples: Rain Man (Kim Peek), Stephen Wiltshire (architectural drawings from memory).", section: "Variable Features" },
+      { id: "ASD_010", front: "What does the ASD genetics summary tell us (the ~20 mutations)?", back: "~20 rare large-effect mutations account for only ~15-20% of ASDs; 100s more expected", hint: "No single mutation accounts for >1% of ASDs. None are ASD-specific. Same mutation can give different disorders in different people.", section: "Genetics" },
+      { id: "ASD_011", front: "What is the neurobiological finding about cortical growth in ASD?", back: "Abnormal hyperexpansion of cortex until 12 months → overgrowth of brain volume after that", hint: "Prospective studies show ASD infants have unusual cortical growth trajectory in 1st year before behavioural diagnosis.", section: "Neurobiology" },
+      { id: "ASD_012", front: "How do dendritic spines differ between ASD and schizophrenia?", back: "ASD: possible INCREASE in dendritic spines. SCZ: DECREASE (fewer spines/synapses).", hint: "Opposite directions of synaptic density change. Both involve synaptic dysfunction but through different mechanisms.", section: "Neurobiology" }
+    ]
+  },
+  {
+    topic: "ASD & SCZ Modelling",
+    colour: "#7c3aed",
+    cards: [
+      { id: "MOD_001", front: "What is the SFARI gene database?", back: "Simons Foundation's curated database of ASD-associated genes with evidence-based scoring", hint: "Two scores: Gene Score (published evidence) and Eagle Score (broader neurodevelopmental phenotypes). Helps prioritise research targets.", section: "Databases" },
+      { id: "MOD_002", front: "What are Yamanaka factors?", back: "OCT4, SOX2, KLF4, MYC — transcription factors that reprogram adult cells to iPSCs", hint: "Shinya Yamanaka, Nobel Prize 2012. Skin/blood cells + these 4 factors → induced pluripotent stem cells → can become any cell type.", section: "iPSC" },
+      { id: "MOD_003", front: "Why are iPSCs useful for studying ASD/SCZ?", back: "Can generate patient-derived neurons carrying the exact genetic variants of the patient", hint: "Previously: had to use post-mortem tissue or animal models. iPSCs = living neurons from living patients with ASD/SCZ.", section: "iPSC" },
+      { id: "MOD_004", front: "What is SHANK3 and why is it studied?", back: "Synaptic scaffolding protein; mutations cause Phelan-McDermid syndrome; ~1% of ASD cases", hint: "SHANK3 organises proteins at the postsynaptic density. Knockout mice and patient iPSC-neurons show synaptic deficits.", section: "Model Genes" },
+      { id: "MOD_005", front: "What does the elevated plus maze test?", back: "Anxiety — time spent in open vs closed arms measures anxiety-like behaviour in rodents", hint: "Open arms = more anxious-like if avoided. Used in SCZ/ASD mouse models to assess anxiety phenotype.", section: "Behavioural Assays" },
+      { id: "MOD_006", front: "What does the three-chamber social test assess?", back: "Social preference — time spent with a social stimulus vs object measures sociability in mice", hint: "ASD mouse models often show reduced social preference (spending equal time with mouse and object). Used as ASD-relevant readout.", section: "Behavioural Assays" },
+      { id: "MOD_007", front: "What is 'Social Dance' in ASD research?", back: "ML-based automated behavioural tracking system for quantifying social behaviour patterns", hint: "Traditional scoring is subjective and slow. Social Dance uses machine learning to analyse video and quantify subtle social behaviours automatically.", section: "Technology" },
+      { id: "MOD_008", front: "What is genetic penetrance and why does it matter for ASD?", back: "Penetrance = proportion of people with a mutation who show the phenotype. ASD mutations often have incomplete penetrance.", hint: "Same SHANK3 mutation in same family can give: ASD in one person, intellectual disability in another, nothing in a third. Other genes + environment matter.", section: "Genetics" }
+    ]
+  },
+  {
+    topic: "Evolutionary Principles",
+    colour: "#16a34a",
+    cards: [
+      { id: "EV_001", front: "What are Darwin's 4 principles of evolution?", back: "Variation, Common ancestor, Gradual evolution, Natural selection", hint: "1) No organism is static. 2) All descended from common ancestor. 3) Evolution is gradual/continuous. 4) Natural selection is the primary force.", section: "Darwin" },
+      { id: "EV_002", front: "What are the 3 types of mutation?", back: "DNA-level (base pair changes), Recombination (gene duplication/shuffling), Epigenetic (altered expression)", hint: "DNA: insertions/deletions/substitutions. Recombination: gene duplication key for ion channel evolution. Epigenetic: Dutch Hunger Winter example.", section: "Mutations" },
+      { id: "EV_003", front: "What is genetic drift?", back: "When adaptive mutations increase in frequency in a population due to selection", hint: "Not random — adaptive mutations that increase fitness get selected FOR. Over time they become more common in the population.", section: "Selection" },
+      { id: "EV_004", front: "What is parsimony in evolutionary analysis?", back: "The simplest evolutionary explanation — fewest evolutionary changes — is usually preferred", hint: "When building phylogenetic trees: the tree that requires the fewest mutations/trait gains to explain observed diversity is most likely correct.", section: "Cladistics" },
+      { id: "EV_005", front: "When did the first nervous system appear?", back: "Unknown — debate between sponges (Porifera) and ctenophores (comb jellies)", hint: "Sponges have no nervous system — but did their ancestors? Ctenophores have nerve nets but may have evolved NS independently from bilaterians.", section: "NS Origins" },
+      { id: "EV_006", front: "What are the 3 survival requirements for any organism?", back: "Homeostasis, Eat and not be eaten, Reproduce", hint: "Each requires: sensors + decision making + response execution. More complex = also needs memory and coordinated movement.", section: "Function" },
+      { id: "EV_007", front: "At what levels does natural selection act?", back: "Proteins → Cells → Circuits → Behaviour", hint: "Selection can favour a better protein, a better-functioning cell, a more efficient neural circuit, or a more adaptive behaviour.", section: "Selection" },
+      { id: "EV_008", front: "What is the Dutch Hunger Winter Study an example of?", back: "Epigenetic inheritance — children of starving mothers had altered gene expression in adulthood", hint: "During WWII Dutch famine (1944-45), pregnant women gave birth to children with lasting metabolic changes. Epigenetic marks can be inherited.", section: "Epigenetics" },
+      { id: "EV_009", front: "How many mutations does each human have (rough numbers)?", back: "~3.5M SNPs, ~100 gene disruptions, ~1000 CNVs, ~100 new mutations per conception", hint: "Most have no effect or no negative effect. The genome is NOT a 'clean' sequence — variation is the norm.", section: "Mutations" },
+      { id: "EV_010", front: "What information does a phylogenetic tree represent?", back: "Evolutionary descent of organisms/genes from their common ancestors", hint: "Root = ancestral lineage. Tips = modern organisms. Branches = evolutionary divergence events. Different traits can give different trees.", section: "Cladistics" }
+    ]
+  },
+  {
+    topic: "Ion Channel Evolution",
+    colour: "#059669",
+    cards: [
+      { id: "IC_001", front: "What is the order of ion channel evolution?", back: "K+ (oldest, prokaryotes) → Ca2+ (eukaryotes) → Na+ (newest, bilaterians)", hint: "K+ channels are over 2 billion years old — found in bacteria. Na+ channels are 'recent' by evolutionary standards — ~600M years.", section: "Evolution Order" },
+      { id: "IC_002", front: "What do K+ channels do in prokaryotes?", back: "Maintain ion gradients across membranes and create a negative resting membrane potential", hint: "Even bacteria need to regulate ions. K+ channels are the ancient foundation of all electrical signalling in cells.", section: "K+ Channels" },
+      { id: "IC_003", front: "When do Ca2+ channels first appear?", back: "Early eukaryotes — Paramecium, yeasts, green algae", hint: "Ca2+ channels enabled faster signalling. Paramecium uses Ca2+ channels for its touch escape response.", section: "Ca2+ Channels" },
+      { id: "IC_004", front: "What enabled the evolution of fast action potentials?", back: "Na+ channels — which first appeared in the last common bilaterian ancestor", hint: "Na+ channels allow much faster, larger depolarisations than Ca2+ channels → fast action potentials → complex nervous systems became possible.", section: "Na+ Channels" },
+      { id: "IC_005", front: "How did new ion channel types evolve?", back: "Gene duplication of existing channels followed by modification of the second copy", hint: "K+ gene duplicated and modified → Ca2+ channels. Then Ca2+ duplicated and modified → Na+ channels. Genetic sequences are still similar.", section: "Mechanism" },
+      { id: "IC_006", front: "How does Paramecium use Ca2+ channels for escape?", back: "Touch → Ca2+ channel opens → Ca2+ influx → reverses cilia beating → changes direction", hint: "Fast, specific, reversible. Channels open on touch, Ca2+ spikes, cilia reverse, then channels inactivate and normal swimming resumes.", section: "Ca2+ Channels" },
+      { id: "IC_007", front: "Why must a good escape response have a random direction?", back: "Predictable escape routes allow predators to learn and intercept the prey", hint: "Paramecium's direction changes randomly after touch. A fixed escape direction would be easy to predict and exploit.", section: "Ca2+ Channels" },
+      { id: "IC_008", front: "Why are K+ and Na+ channel sequences similar despite evolving billions of years apart?", back: "They evolved by gene duplication and modification — they share a common ancestral sequence", hint: "The core pore-forming domain is highly conserved. This is evidence that Na+ channels evolved FROM K+ channels, not independently.", section: "Mechanism" }
+    ]
+  },
+  {
+    topic: "Neural Constraints & Efficiency",
+    colour: "#0d9488",
+    cards: [
+      { id: "NC_001", front: "What percentage of BMR does the human brain consume?", back: "20% of BMR — despite being only 2% of body mass", hint: "BMR = basal metabolic rate. The brain is enormously expensive relative to its size. During exercise, blood still goes to brain (unlike muscles).", section: "Energy" },
+      { id: "NC_002", front: "What percentage of a fly's RMR does its retina consume?", back: "8% of resting metabolic rate", hint: "Retina is disproportionately expensive in flies — vision is critical for their survival and reproduction.", section: "Energy" },
+      { id: "NC_003", front: "What is information in the neuroscience sense?", back: "Reduction of uncertainty — observing B (correlated with A) reduces uncertainty about A", hint: "Information is not the same as data. A signal only carries information if it reduces your uncertainty about the state of the world.", section: "Information Theory" },
+      { id: "NC_004", front: "What is 1 bit of information?", back: "The amount of information needed to decide between 2 equally likely alternatives", hint: "A fair coin flip carries 1 bit. A choice between 4 equally likely options = 2 bits. H = log2(M) where M = number of alternatives.", section: "Information Theory" },
+      { id: "NC_005", front: "What is the information rate formula?", back: "H = log2(M), where H is bits/second and M is the number of different spike trains a neuron can generate", hint: "M depends on: mean firing rate (R) and spike timing precision (delta-t). H tells you the channel capacity of a neuron.", section: "Information Theory" },
+      { id: "NC_006", front: "Why is sparse coding energetically efficient?", back: "Fewer spikes = more bits per ATP — information per spike increases when firing rate is low", hint: "Counterintuitive: a neuron that fires rarely but at precise times carries MORE information per spike than one that fires constantly.", section: "Coding" },
+      { id: "NC_007", front: "What is the 3Na+/2K+ pump and why is it costly?", back: "ATPase pump that restores resting membrane potential after APs — uses 1 ATP per 3Na+/2K+ exchanged", hint: "The AP itself is free — it's the clean-up that costs energy. 20% of brain ATP goes to restoring ion gradients after firing.", section: "Energy" },
+      { id: "NC_008", front: "What are the 6 design principles of efficient neural systems?", back: "1) Process only what's needed 2) Lose unused circuits 3) Send only needed info 4) Send at lowest rate 5) Avoid redundancy 6) Minimise wire length", hint: "These explain why brains are organised the way they are — energy minimisation as a selective pressure.", section: "Design Principles" },
+      { id: "NC_009", front: "What does SNR stand for and what reduces it?", back: "Signal-to-Noise Ratio. Noise (extrinsic from stimulus; intrinsic from transduction) reduces it.", hint: "Reducing noise: increase sample size, averaging — but both increase energy cost. There's always a tradeoff.", section: "Signal Processing" },
+      { id: "NC_010", front: "How do compound eyes in flies trade off temporal vs spatial resolution?", back: "Flies prioritise temporal resolution (fast movement) over spatial detail (fewer ommatidia = less detail)", hint: "Each ommatidium samples one direction. More ommatidia = better spatial resolution but heavier/more expensive. Flies choose speed over detail.", section: "Fast Vision" }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════
+// CONSTANTS & RATING CONFIG
+// ═══════════════════════════════════════════════════
+const STORAGE_KEY = 'neur0004_flashcard_progress';
+const RATING_CONFIG = [
+  { score: 0, label: 'Bad card',  weight: 0,   colour: '#555577' },
+  { score: 1, label: 'Missed it', weight: 0,   colour: '#dc2626' },
+  { score: 2, label: 'A little',  weight: 0.2, colour: '#ea580c' },
+  { score: 3, label: 'Partial',   weight: 0.5, colour: '#ca8a04' },
+  { score: 4, label: 'Got it',    weight: 0.8, colour: '#65a30d' },
+  { score: 5, label: 'Nailed it', weight: 1.0, colour: '#16a34a' }
+];
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let fcSelectedTopics = new Set();
+let fcQueue = [];
+let fcCurrent = 0;
+let fcIsFlipped = false;
+let fcResults = [];
+let fcStartTime = null;
+let fcCurrentCard = null;
+let fcProgress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+// ═══════════════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════════
+function fcShowScreen(id) {
+  document.querySelectorAll('#fc-root .fc-screen').forEach(s => s.classList.remove('fc-active'));
+  var el = document.getElementById(id);
+  if (el) el.classList.add('fc-active');
+}
+
+// ═══════════════════════════════════════════════════
+// LANDING
+// ═══════════════════════════════════════════════════
+function fcBuildTopicGrid() {
+  var grid = document.getElementById('fc-topic-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  DECKS.forEach(function(deck, i) {
+    var card = document.createElement('div');
+    card.className = 'fc-topic-card';
+    card.dataset.idx = i;
+    card.innerHTML =
+      '<div class="tc-name"><span class="fc-dot" style="background:' + deck.colour + '"></span>' + deck.topic + '</div>' +
+      '<div class="tc-count">' + deck.cards.length + ' cards</div>';
+    card.addEventListener('click', function() { fcToggleTopic(i, card); });
+    grid.appendChild(card);
+  });
+  fcUpdateStartBtn();
+}
+
+function fcToggleTopic(idx, el) {
+  if (fcSelectedTopics.has(idx)) {
+    fcSelectedTopics.delete(idx);
+    el.classList.remove('fc-selected');
+  } else {
+    fcSelectedTopics.add(idx);
+    el.classList.add('fc-selected');
+  }
+  fcUpdateStartBtn();
+}
+
+function fcSelectAll() {
+  document.querySelectorAll('.fc-topic-card').forEach(function(c, i) {
+    fcSelectedTopics.add(i);
+    c.classList.add('fc-selected');
+  });
+  fcUpdateStartBtn();
+}
+
+function fcDeselectAll() {
+  document.querySelectorAll('.fc-topic-card').forEach(function(c) {
+    c.classList.remove('fc-selected');
+  });
+  fcSelectedTopics.clear();
+  fcUpdateStartBtn();
+}
+
+function fcUpdateStartBtn() {
+  var n = fcSelectedTopics.size;
+  var label = document.getElementById('fc-count-label');
+  if (label) label.textContent = n === 0 ? '0 topics selected' : n + ' topic' + (n > 1 ? 's' : '') + ' selected';
+  var total = 0;
+  fcSelectedTopics.forEach(function(i) { total += DECKS[i].cards.length; });
+  var info = document.getElementById('fc-selected-info');
+  if (info) info.textContent = total > 0 ? total + ' cards' : '';
+  var btn = document.getElementById('fc-start-btn');
+  if (btn) btn.disabled = n === 0;
+}
+
+// ═══════════════════════════════════════════════════
+// SESSION START
+// ═══════════════════════════════════════════════════
+function fcStartSession() {
+  fcQueue = [];
+  fcSelectedTopics.forEach(function(i) {
+    DECKS[i].cards.forEach(function(card) {
+      fcQueue.push(Object.assign({}, card, { topicIdx: i }));
+    });
+  });
+  // Fisher-Yates shuffle
+  for (var i = fcQueue.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = fcQueue[i]; fcQueue[i] = fcQueue[j]; fcQueue[j] = tmp;
+  }
+  fcCurrent = 0;
+  fcResults = [];
+  fcStartTime = Date.now();
+  fcShowScreen('fc-exam');
+  fcLoadCard();
+}
+
+// ═══════════════════════════════════════════════════
+// EXAM
+// ═══════════════════════════════════════════════════
+function fcLoadCard() {
+  if (fcCurrent >= fcQueue.length) { fcShowScore(); return; }
+  fcCurrentCard = fcQueue[fcCurrent];
+  var deck = DECKS[fcCurrentCard.topicIdx];
+
+  fcIsFlipped = false;
+  var scene = document.getElementById('fc-scene');
+  if (scene) scene.classList.remove('fc-flipped');
+
+  var q = document.getElementById('fc-card-question');
+  if (q) q.textContent = fcCurrentCard.front;
+  var a = document.getElementById('fc-card-answer');
+  if (a) a.textContent = fcCurrentCard.back;
+  var h = document.getElementById('fc-card-hint');
+  if (h) h.textContent = fcCurrentCard.hint;
+
+  var bt = document.getElementById('fc-badge-topic');
+  if (bt) {
+    bt.textContent = deck.topic;
+    bt.style.color = deck.colour;
+    bt.style.borderColor = deck.colour;
+    bt.style.background = deck.colour + '22';
+  }
+  var bs = document.getElementById('fc-badge-section');
+  if (bs) bs.textContent = fcCurrentCard.section;
+  var bc = document.getElementById('fc-badge-counter');
+  if (bc) bc.textContent = (fcCurrent + 1) + ' / ' + fcQueue.length;
+
+  var bar = document.getElementById('fc-bar');
+  if (bar) bar.style.width = (fcCurrent / fcQueue.length * 100) + '%';
+
+  var fh = document.getElementById('fc-flip-hint');
+  if (fh) fh.style.display = 'block';
+  var ra = document.getElementById('fc-rating-area');
+  if (ra) ra.classList.remove('fc-visible');
+}
+
+function fcFlipCard() {
+  if (fcIsFlipped) return;
+  fcIsFlipped = true;
+  var scene = document.getElementById('fc-scene');
+  if (scene) scene.classList.add('fc-flipped');
+  var fh = document.getElementById('fc-flip-hint');
+  if (fh) fh.style.display = 'none';
+  var ra = document.getElementById('fc-rating-area');
+  if (ra) ra.classList.add('fc-visible');
+}
+
+function fcRate(score) {
+  var cfg = RATING_CONFIG[score] || RATING_CONFIG[0];
+  var result = {
+    id: fcCurrentCard.id,
+    topic: DECKS[fcCurrentCard.topicIdx].topic,
+    section: fcCurrentCard.section,
+    front: fcCurrentCard.front,
+    back: fcCurrentCard.back,
+    score: score,
+    label: cfg.label,
+    weight: cfg.weight,
+    colour: cfg.colour
+  };
+  fcResults.push(result);
+
+  // Persist progress
+  fcProgress[fcCurrentCard.id] = { label: cfg.label, weight: cfg.weight, colour: cfg.colour, topic: DECKS[fcCurrentCard.topicIdx].topic };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fcProgress)); } catch(e) {}
+
+  // Persist cumulative topic scores
+  fcSaveTopicProgress();
+
+  fcCurrent++;
+  fcLoadCard();
+}
+
+function fcSaveTopicProgress() {
+  var topicScores = {};
+  DECKS.forEach(function(deck) {
+    var deckResults = fcResults.filter(function(r) { return r.topic === deck.topic; });
+    if (deckResults.length === 0) return;
+    var weighted = deckResults.reduce(function(s, r) { return s + r.weight; }, 0);
+    topicScores[deck.topic] = Math.round(weighted / deckResults.length * 100);
+  });
+  try { localStorage.setItem(STORAGE_KEY + '_topics', JSON.stringify(topicScores)); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════
+// SCORE
+// ═══════════════════════════════════════════════════
+function fcShowScore() {
+  fcShowScreen('fc-score');
+
+  var total = fcResults.length;
+  // Weighted score: (r5 + r4*0.8 + r3*0.5 + r2*0.2) / total * 100
+  var weighted = fcResults.reduce(function(s, r) { return s + r.weight; }, 0);
+  var pct = total > 0 ? Math.round(weighted / total * 100) : 0;
+
+  var pctEl = document.getElementById('fc-score-pct');
+  if (pctEl) pctEl.textContent = pct + '%';
+  pctEl.style.color = pct >= 75 ? '#16a34a' : pct >= 50 ? '#ca8a04' : '#dc2626';
+
+  var elapsed = Math.round((Date.now() - fcStartTime) / 60000);
+  var sub = document.getElementById('fc-score-subtitle');
+  if (sub) sub.textContent = total + ' cards across ' + fcSelectedTopics.size + ' topic' + (fcSelectedTopics.size > 1 ? 's' : '') + ' — ' + elapsed + ' min';
+
+  // Breakdown grid
+  var grid = document.getElementById('fc-breakdown-grid');
+  if (grid) {
+    grid.innerHTML = '';
+    RATING_CONFIG.slice(1).reverse().forEach(function(cfg) {
+      var count = fcResults.filter(function(r) { return r.score === cfg.score; }).length;
+      var cell = document.createElement('div');
+      cell.className = 'fc-bk-cell';
+      cell.innerHTML = '<div class="bk-label">' + cfg.label + '</div><div class="bk-val" style="color:' + cfg.colour + '">' + count + '</div>';
+      grid.appendChild(cell);
+    });
+    // Bad card count (score 0)
+    var badCount = fcResults.filter(function(r) { return r.score === 0; }).length;
+    if (badCount > 0) {
+      var cell = document.createElement('div');
+      cell.className = 'fc-bk-cell';
+      cell.innerHTML = '<div class="bk-label">Bad card</div><div class="bk-val" style="color:#555577">' + badCount + '</div>';
+      grid.appendChild(cell);
+    }
+  }
+
+  // Review list — all cards, sorted worst first
+  var titleEl = document.getElementById('fc-review-title');
+  var list = document.getElementById('fc-review-list');
+  var missedCards = fcResults.filter(function(r) { return r.score <= 2; });
+  if (titleEl) titleEl.textContent = missedCards.length > 0 ? 'Cards to review (' + missedCards.length + ')' : 'All cards reviewed';
+  if (list) {
+    list.innerHTML = '';
+    var sorted = fcResults.slice().sort(function(a, b) { return a.score - b.score; });
+    sorted.forEach(function(r) {
+      var item = document.createElement('div');
+      item.className = 'fc-review-item';
+      item.innerHTML =
+        '<div class="fc-ri-dot" style="background:' + r.colour + '"></div>' +
+        '<div class="fc-ri-body">' +
+          '<div class="fc-ri-q">' + fcEscapeHtml(r.front) + '</div>' +
+          '<div class="fc-ri-a">' + fcEscapeHtml(r.back) + '</div>' +
+        '</div>' +
+        '<div class="fc-ri-rating" style="color:' + r.colour + ';border-color:' + r.colour + ';background:' + r.colour + '22">' + r.label + '</div>';
+      list.appendChild(item);
+    });
+  }
+}
+
+function fcEscapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════════
+function fcDownloadResults() {
+  var topics = [];
+  fcSelectedTopics.forEach(function(i) { topics.push(DECKS[i].topic); });
+  var payload = {
+    module: 'NEUR0004',
+    timestamp: new Date().toISOString(),
+    topics: topics,
+    elapsedSeconds: Math.round((Date.now() - fcStartTime) / 1000),
+    summary: {
+      total: fcResults.length,
+      weightedScorePct: fcResults.length > 0 ? Math.round(fcResults.reduce(function(s,r){return s+r.weight;},0)/fcResults.length*100) : 0,
+      nailed: fcResults.filter(function(r){return r.score===5;}).length,
+      got:    fcResults.filter(function(r){return r.score===4;}).length,
+      partial:fcResults.filter(function(r){return r.score===3;}).length,
+      little: fcResults.filter(function(r){return r.score===2;}).length,
+      missed: fcResults.filter(function(r){return r.score===1;}).length,
+      bad:    fcResults.filter(function(r){return r.score===0;}).length
+    },
+    cards: fcResults
+  };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'NEUR0004_Flashcards_' + Date.now() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function fcRetryMissed() {
+  var missedCards = fcResults.filter(function(r) { return r.score <= 2; });
+  if (missedCards.length === 0) { alert('No missed cards to retry!'); return; }
+  fcQueue = missedCards.map(function(r) {
+    var deck = DECKS.find(function(d) { return d.topic === r.topic; });
+    var deckIdx = DECKS.indexOf(deck);
+    var card = deck ? deck.cards.find(function(c) { return c.id === r.id; }) : null;
+    return card ? Object.assign({}, card, { topicIdx: deckIdx }) : null;
+  }).filter(Boolean);
+  // Shuffle
+  for (var i = fcQueue.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = fcQueue[i]; fcQueue[i] = fcQueue[j]; fcQueue[j] = tmp;
+  }
+  fcCurrent = 0;
+  fcResults = [];
+  fcStartTime = Date.now();
+  fcShowScreen('fc-exam');
+  fcLoadCard();
+}
+
+function fcRestartSame() { fcStartSession(); }
+
+function fcGoHome() {
+  fcShowScreen('fc-landing');
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+fcBuildTopicGrid();
+
+})(); // end IIFE — all variables scoped, no global pollution
+</script>

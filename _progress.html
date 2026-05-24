@@ -1,0 +1,775 @@
+<style>
+/* ── PROGRESS TRACKER STYLES ─────────────────────────── */
+.pt-block-card { background:#fff; border:1px solid #e8e8e4; border-radius:16px; padding:1.5rem; margin-bottom:1.2rem; border-left:5px solid var(--green); }
+.pt-block-header { display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:1rem; }
+.pt-block-num { font-family:'Syne',sans-serif; font-weight:800; font-size:0.7rem; letter-spacing:0.1em; padding:0.3rem 0.7rem; border-radius:6px; color:#fff; white-space:nowrap; }
+.pt-block-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; flex:1; min-width:160px; }
+.pt-status-btns { display:flex; gap:0.4rem; flex-wrap:wrap; }
+.pt-status { font-size:0.75rem; padding:0.3rem 0.7rem; border-radius:100px; border:1px solid #e8e8e4; background:#f5f5f0; cursor:pointer; font-weight:600; transition:background 0.15s,color 0.15s,border-color 0.15s; }
+.pt-status.active.not-started { background:#888; color:#fff; border-color:#888; }
+.pt-status.active.in-progress { background:#f57c00; color:#fff; border-color:#f57c00; }
+.pt-status.active.confident { background:#1976d2; color:#fff; border-color:#1976d2; }
+.pt-status.active.mastered { background:#1db954; color:#111; border-color:#1db954; }
+.pt-subtopics { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:0.3rem; margin:0.8rem 0; }
+.pt-subtopic { display:flex; align-items:flex-start; gap:0.5rem; font-size:0.85rem; padding:0.25rem 0; }
+.pt-subtopic input[type=checkbox] { accent-color:var(--green); width:16px; height:16px; margin-top:2px; flex-shrink:0; cursor:pointer; }
+.pt-subtopic label { cursor:pointer; line-height:1.4; }
+.pt-subtopic.done label { text-decoration:line-through; color:#aaa; }
+.pt-meta { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; font-size:0.82rem; color:#888; margin-top:0.8rem; padding-top:0.8rem; border-top:1px solid #e8e8e4; }
+.pt-confidence { accent-color:var(--green); cursor:pointer; }
+.pt-review-btn { padding:0.3rem 0.8rem; border-radius:8px; border:1px solid #e8e8e4; background:#f5f5f0; cursor:pointer; font-size:0.78rem; transition:border-color 0.15s,color 0.15s; }
+.pt-review-btn:hover { border-color:var(--green); color:var(--green); }
+.pt-stats-bar { display:flex; gap:2rem; padding:1.5rem 2rem; background:#fff; border:1px solid #e8e8e4; border-radius:16px; margin-bottom:1.2rem; flex-wrap:wrap; align-items:center; }
+.pt-stat-item { min-width:100px; }
+.pt-stat-item .pt-stat-num { font-family:'Syne',sans-serif; font-size:2.5rem; font-weight:800; color:var(--green); display:block; line-height:1; }
+.pt-stat-item .pt-stat-label { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:#888; margin-top:0.2rem; display:block; }
+.pt-weakspots, .pt-sessions { background:#fff; border:1px solid #e8e8e4; border-radius:16px; padding:1.5rem; margin-top:1.2rem; }
+.pt-weakspots h3, .pt-sessions h3 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; margin-bottom:0.8rem; }
+#pt-weaklist { list-style:none; padding:0; }
+#pt-weaklist li { font-size:0.85rem; color:#555; padding:0.25rem 0; display:flex; align-items:center; gap:0.5rem; }
+#pt-weaklist li::before { content:''; width:6px; height:6px; border-radius:50%; background:#e8e8e4; flex-shrink:0; }
+#pt-weaklist li[data-block="1"]::before { background:#1976d2; }
+#pt-weaklist li[data-block="2"]::before { background:#8e24aa; }
+#pt-weaklist li[data-block="3"]::before { background:#f57c00; }
+#pt-weaklist li[data-block="4"]::before { background:#e53935; }
+#pt-weaklist li[data-block="5"]::before { background:#1db954; }
+.pt-weakspots-empty { color:#aaa; font-size:0.85rem; font-style:italic; }
+.exam-date-section { background:#fff; border:1px solid #e8e8e4; border-radius:16px; padding:1.2rem 1.5rem; margin-bottom:1.2rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+.exam-date-section label { font-weight:600; font-size:0.9rem; }
+#exam-date-input { border:1px solid #e8e8e4; border-radius:8px; padding:0.4rem 0.8rem; font-size:0.9rem; font-family:'DM Sans',sans-serif; background:#f7f6f2; }
+#pt-countdown { font-family:'Syne',sans-serif; font-weight:800; color:var(--green); font-size:1.1rem; }
+#pt-countdown.past { color:var(--red); }
+.pt-save-date-btn { padding:0.35rem 0.9rem; border-radius:8px; border:1px solid var(--green); background:var(--green); color:#111; font-size:0.82rem; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:opacity 0.15s; }
+.pt-save-date-btn:hover { opacity:0.85; }
+.pt-progress-header { margin-bottom:1.5rem; }
+.pt-progress-header h2 { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; margin-bottom:0.3rem; }
+.pt-progress-header p { color:#888; font-size:0.88rem; }
+.pt-session-item { background:#f7f6f2; border-radius:10px; padding:0.7rem 1rem; margin-bottom:0.5rem; font-size:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
+.pt-session-score { font-family:'Syne',sans-serif; font-weight:800; color:var(--green); }
+.pt-session-date { color:#aaa; font-size:0.78rem; }
+.pt-session-detail { color:#555; }
+</style>
+
+<div class="content">
+
+  <!-- HEADER -->
+  <div class="pt-progress-header">
+    <h2>Progress Tracker</h2>
+    <p>Track your revision across all 5 blocks. State is saved automatically.</p>
+  </div>
+
+  <!-- EXAM DATE -->
+  <div class="exam-date-section">
+    <label for="exam-date-input">Exam date:</label>
+    <input type="date" id="exam-date-input">
+    <button class="pt-save-date-btn" onclick="saveExamDate()">Save</button>
+    <span id="pt-countdown"></span>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="pt-stats-bar">
+    <div class="pt-stat-item">
+      <span class="pt-stat-num" id="pt-stat-topics">0/45</span>
+      <span class="pt-stat-label">Topics Checked</span>
+    </div>
+    <div class="pt-stat-item">
+      <span class="pt-stat-num" id="pt-stat-blocks">0/5</span>
+      <span class="pt-stat-label">Blocks Confident+</span>
+    </div>
+    <div class="pt-stat-item">
+      <span class="pt-stat-num" id="pt-stat-sessions">0</span>
+      <span class="pt-stat-label">Flashcard Sessions</span>
+    </div>
+  </div>
+
+  <!-- BLOCK 1 -->
+  <div class="pt-block-card" data-block="1" style="border-left-color:#1976d2">
+    <div class="pt-block-header">
+      <span class="pt-block-num" style="background:#1976d2">BLOCK 1</span>
+      <span class="pt-block-title">Experimental Design &amp; Statistics</span>
+      <div class="pt-status-btns">
+        <button class="pt-status not-started active" onclick="setStatus(1,'not-started',this)">Not started</button>
+        <button class="pt-status in-progress" onclick="setStatus(1,'in-progress',this)">In progress</button>
+        <button class="pt-status confident" onclick="setStatus(1,'confident',this)">Confident</button>
+        <button class="pt-status mastered" onclick="setStatus(1,'mastered',this)">Mastered</button>
+      </div>
+    </div>
+    <div class="pt-subtopics" id="pt-subtopics-1">
+      <div class="pt-subtopic" id="pt-wrap-b1-t1">
+        <input type="checkbox" id="pt-b1-t1" onchange="topicChanged(1,'t1',this)">
+        <label for="pt-b1-t1">Scientific method (linear and circular models)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b1-t2">
+        <input type="checkbox" id="pt-b1-t2" onchange="topicChanged(1,'t2',this)">
+        <label for="pt-b1-t2">Hypothesis formulation (H0/H1, falsifiability)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b1-t3">
+        <input type="checkbox" id="pt-b1-t3" onchange="topicChanged(1,'t3',this)">
+        <label for="pt-b1-t3">Experimental design types (randomised, matched pair, factorial)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b1-t4">
+        <input type="checkbox" id="pt-b1-t4" onchange="topicChanged(1,'t4',this)">
+        <label for="pt-b1-t4">Controls, bias, NC3Rs</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b1-t5">
+        <input type="checkbox" id="pt-b1-t5" onchange="topicChanged(1,'t5',this)">
+        <label for="pt-b1-t5">Data quality (raw vs processed, sources of noise)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b1-t6">
+        <input type="checkbox" id="pt-b1-t6" onchange="topicChanged(1,'t6',this)">
+        <label for="pt-b1-t6">Common errors (pseudo-replication, p-hacking, data dredging)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b1-t7">
+        <input type="checkbox" id="pt-b1-t7" onchange="topicChanged(1,'t7',this)">
+        <label for="pt-b1-t7">Vocabulary (false causality, transposed conditional)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b1-t8">
+        <input type="checkbox" id="pt-b1-t8" onchange="topicChanged(1,'t8',this)">
+        <label for="pt-b1-t8">Statistics: T-test (signal/noise, P&lt;0.05, paired/unpaired)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b1-t9">
+        <input type="checkbox" id="pt-b1-t9" onchange="topicChanged(1,'t9',this)">
+        <label for="pt-b1-t9">Statistics: ANOVA (one-way, two-way, repeated measures)</label>
+      </div>
+    </div>
+    <div class="pt-meta">
+      <label>Confidence (1–5): <input type="range" min="1" max="5" value="1" class="pt-confidence" data-block="1" id="pt-conf-1" onchange="confidenceChanged(1,this.value)" oninput="confidenceChanged(1,this.value)"> <span id="pt-conf-val-1">1</span></label>
+      <span class="pt-last-reviewed">Last reviewed: <span id="pt-reviewed-1">Never</span></span>
+      <button onclick="markReviewed(1)" class="pt-review-btn">Mark reviewed today</button>
+    </div>
+  </div>
+
+  <!-- BLOCK 2 -->
+  <div class="pt-block-card" data-block="2" style="border-left-color:#8e24aa">
+    <div class="pt-block-header">
+      <span class="pt-block-num" style="background:#8e24aa">BLOCK 2</span>
+      <span class="pt-block-title">Alzheimer's Disease &amp; Bioinformatics</span>
+      <div class="pt-status-btns">
+        <button class="pt-status not-started active" onclick="setStatus(2,'not-started',this)">Not started</button>
+        <button class="pt-status in-progress" onclick="setStatus(2,'in-progress',this)">In progress</button>
+        <button class="pt-status confident" onclick="setStatus(2,'confident',this)">Confident</button>
+        <button class="pt-status mastered" onclick="setStatus(2,'mastered',this)">Mastered</button>
+      </div>
+    </div>
+    <div class="pt-subtopics" id="pt-subtopics-2">
+      <div class="pt-subtopic" id="pt-wrap-b2-t1">
+        <input type="checkbox" id="pt-b2-t1" onchange="topicChanged(2,'t1',this)">
+        <label for="pt-b2-t1">Alzheimer's disease overview (amyloid, tau)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b2-t2">
+        <input type="checkbox" id="pt-b2-t2" onchange="topicChanged(2,'t2',this)">
+        <label for="pt-b2-t2">GWAS methodology</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b2-t3">
+        <input type="checkbox" id="pt-b2-t3" onchange="topicChanged(2,'t3',this)">
+        <label for="pt-b2-t3">NFKB1 — neuroinflammation</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b2-t4">
+        <input type="checkbox" id="pt-b2-t4" onchange="topicChanged(2,'t4',this)">
+        <label for="pt-b2-t4">IL1B — glial activation / synaptic dysfunction</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b2-t5">
+        <input type="checkbox" id="pt-b2-t5" onchange="topicChanged(2,'t5',this)">
+        <label for="pt-b2-t5">C1QA — aberrant synapse elimination</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b2-t6">
+        <input type="checkbox" id="pt-b2-t6" onchange="topicChanged(2,'t6',this)">
+        <label for="pt-b2-t6">WebGestalt bioinformatics tool</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b2-t7">
+        <input type="checkbox" id="pt-b2-t7" onchange="topicChanged(2,'t7',this)">
+        <label for="pt-b2-t7">Research models (transgenic mice, iPSCs, PET)</label>
+      </div>
+    </div>
+    <div class="pt-meta">
+      <label>Confidence (1–5): <input type="range" min="1" max="5" value="1" class="pt-confidence" data-block="2" id="pt-conf-2" onchange="confidenceChanged(2,this.value)" oninput="confidenceChanged(2,this.value)"> <span id="pt-conf-val-2">1</span></label>
+      <span class="pt-last-reviewed">Last reviewed: <span id="pt-reviewed-2">Never</span></span>
+      <button onclick="markReviewed(2)" class="pt-review-btn">Mark reviewed today</button>
+    </div>
+  </div>
+
+  <!-- BLOCK 3 -->
+  <div class="pt-block-card" data-block="3" style="border-left-color:#f57c00">
+    <div class="pt-block-header">
+      <span class="pt-block-num" style="background:#f57c00">BLOCK 3</span>
+      <span class="pt-block-title">History of Neuroscience &amp; Memory</span>
+      <div class="pt-status-btns">
+        <button class="pt-status not-started active" onclick="setStatus(3,'not-started',this)">Not started</button>
+        <button class="pt-status in-progress" onclick="setStatus(3,'in-progress',this)">In progress</button>
+        <button class="pt-status confident" onclick="setStatus(3,'confident',this)">Confident</button>
+        <button class="pt-status mastered" onclick="setStatus(3,'mastered',this)">Mastered</button>
+      </div>
+    </div>
+    <div class="pt-subtopics" id="pt-subtopics-3">
+      <div class="pt-subtopic" id="pt-wrap-b3-t1">
+        <input type="checkbox" id="pt-b3-t1" onchange="topicChanged(3,'t1',this)">
+        <label for="pt-b3-t1">Brain in antiquity (humours, ventricles)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t2">
+        <input type="checkbox" id="pt-b3-t2" onchange="topicChanged(3,'t2',this)">
+        <label for="pt-b3-t2">Renaissance contributions (Willis, cortical tissue)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t3">
+        <input type="checkbox" id="pt-b3-t3" onchange="topicChanged(3,'t3',this)">
+        <label for="pt-b3-t3">Phrenology (pseudoscience, but stimulated localisation idea)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t4">
+        <input type="checkbox" id="pt-b3-t4" onchange="topicChanged(3,'t4',this)">
+        <label for="pt-b3-t4">Cortical localisation (Fritsch &amp; Hitzig, motor cortex)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t5">
+        <input type="checkbox" id="pt-b3-t5" onchange="topicChanged(3,'t5',this)">
+        <label for="pt-b3-t5">H.M. — anterograde amnesia, preserved memories</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t6">
+        <input type="checkbox" id="pt-b3-t6" onchange="topicChanged(3,'t6',this)">
+        <label for="pt-b3-t6">Clive Wearing — episodic memory + consciousness</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t7">
+        <input type="checkbox" id="pt-b3-t7" onchange="topicChanged(3,'t7',this)">
+        <label for="pt-b3-t7">Memory types (episodic, semantic, procedural, STM, priming)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t8">
+        <input type="checkbox" id="pt-b3-t8" onchange="topicChanged(3,'t8',this)">
+        <label for="pt-b3-t8">Kluver-Bucy syndrome (6 symptoms)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t9">
+        <input type="checkbox" id="pt-b3-t9" onchange="topicChanged(3,'t9',this)">
+        <label for="pt-b3-t9">History of bioelectricity (Galvani, Hodgkin &amp; Huxley)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t10">
+        <input type="checkbox" id="pt-b3-t10" onchange="topicChanged(3,'t10',this)">
+        <label for="pt-b3-t10">Voltage clamp technique</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b3-t11">
+        <input type="checkbox" id="pt-b3-t11" onchange="topicChanged(3,'t11',this)">
+        <label for="pt-b3-t11">Tetrodes vs silicon probes</label>
+      </div>
+    </div>
+    <div class="pt-meta">
+      <label>Confidence (1–5): <input type="range" min="1" max="5" value="1" class="pt-confidence" data-block="3" id="pt-conf-3" onchange="confidenceChanged(3,this.value)" oninput="confidenceChanged(3,this.value)"> <span id="pt-conf-val-3">1</span></label>
+      <span class="pt-last-reviewed">Last reviewed: <span id="pt-reviewed-3">Never</span></span>
+      <button onclick="markReviewed(3)" class="pt-review-btn">Mark reviewed today</button>
+    </div>
+  </div>
+
+  <!-- BLOCK 4 -->
+  <div class="pt-block-card" data-block="4" style="border-left-color:#e53935">
+    <div class="pt-block-header">
+      <span class="pt-block-num" style="background:#e53935">BLOCK 4</span>
+      <span class="pt-block-title">Schizophrenia &amp; Autism Spectrum Disorder</span>
+      <div class="pt-status-btns">
+        <button class="pt-status not-started active" onclick="setStatus(4,'not-started',this)">Not started</button>
+        <button class="pt-status in-progress" onclick="setStatus(4,'in-progress',this)">In progress</button>
+        <button class="pt-status confident" onclick="setStatus(4,'confident',this)">Confident</button>
+        <button class="pt-status mastered" onclick="setStatus(4,'mastered',this)">Mastered</button>
+      </div>
+    </div>
+    <div class="pt-subtopics" id="pt-subtopics-4">
+      <div class="pt-subtopic" id="pt-wrap-b4-t1">
+        <input type="checkbox" id="pt-b4-t1" onchange="topicChanged(4,'t1',this)">
+        <label for="pt-b4-t1">Schizophrenia — positive and negative symptoms</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t2">
+        <input type="checkbox" id="pt-b4-t2" onchange="topicChanged(4,'t2',this)">
+        <label for="pt-b4-t2">DSM-V criteria (1%, 15yr, 5–10% suicide)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t3">
+        <input type="checkbox" id="pt-b4-t3" onchange="topicChanged(4,'t3',this)">
+        <label for="pt-b4-t3">Dopamine hypothesis (D2, salience)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t4">
+        <input type="checkbox" id="pt-b4-t4" onchange="topicChanged(4,'t4',this)">
+        <label for="pt-b4-t4">Glutamate hypothesis (fewer spines, NMDA)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t5">
+        <input type="checkbox" id="pt-b4-t5" onchange="topicChanged(4,'t5',this)">
+        <label for="pt-b4-t5">Schizophrenia GWAS (DRD2)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t6">
+        <input type="checkbox" id="pt-b4-t6" onchange="topicChanged(4,'t6',this)">
+        <label for="pt-b4-t6">ASD twin concordance (80–90% identical)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t7">
+        <input type="checkbox" id="pt-b4-t7" onchange="topicChanged(4,'t7',this)">
+        <label for="pt-b4-t7">ASD DSM-5 diad (social communication + restricted interests)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t8">
+        <input type="checkbox" id="pt-b4-t8" onchange="topicChanged(4,'t8',this)">
+        <label for="pt-b4-t8">Three syndromic forms (Rett, Tuberous sclerosis, Fragile X)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t9">
+        <input type="checkbox" id="pt-b4-t9" onchange="topicChanged(4,'t9',this)">
+        <label for="pt-b4-t9">ASD variable features (regression, savants, seizures)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t10">
+        <input type="checkbox" id="pt-b4-t10" onchange="topicChanged(4,'t10',this)">
+        <label for="pt-b4-t10">ASD genetics summary (~20 mutations, 15–20%)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t11">
+        <input type="checkbox" id="pt-b4-t11" onchange="topicChanged(4,'t11',this)">
+        <label for="pt-b4-t11">SFARI database + iPSC modelling</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b4-t12">
+        <input type="checkbox" id="pt-b4-t12" onchange="topicChanged(4,'t12',this)">
+        <label for="pt-b4-t12">Behavioural assays (elevated plus maze, 3-chamber social test)</label>
+      </div>
+    </div>
+    <div class="pt-meta">
+      <label>Confidence (1–5): <input type="range" min="1" max="5" value="1" class="pt-confidence" data-block="4" id="pt-conf-4" onchange="confidenceChanged(4,this.value)" oninput="confidenceChanged(4,this.value)"> <span id="pt-conf-val-4">1</span></label>
+      <span class="pt-last-reviewed">Last reviewed: <span id="pt-reviewed-4">Never</span></span>
+      <button onclick="markReviewed(4)" class="pt-review-btn">Mark reviewed today</button>
+    </div>
+  </div>
+
+  <!-- BLOCK 5 -->
+  <div class="pt-block-card" data-block="5" style="border-left-color:#1db954">
+    <div class="pt-block-header">
+      <span class="pt-block-num" style="background:#1db954; color:#111">BLOCK 5</span>
+      <span class="pt-block-title">Evolution &amp; Neural Efficiency</span>
+      <div class="pt-status-btns">
+        <button class="pt-status not-started active" onclick="setStatus(5,'not-started',this)">Not started</button>
+        <button class="pt-status in-progress" onclick="setStatus(5,'in-progress',this)">In progress</button>
+        <button class="pt-status confident" onclick="setStatus(5,'confident',this)">Confident</button>
+        <button class="pt-status mastered" onclick="setStatus(5,'mastered',this)">Mastered</button>
+      </div>
+    </div>
+    <div class="pt-subtopics" id="pt-subtopics-5">
+      <div class="pt-subtopic" id="pt-wrap-b5-t1">
+        <input type="checkbox" id="pt-b5-t1" onchange="topicChanged(5,'t1',this)">
+        <label for="pt-b5-t1">Darwin's 4 principles</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t2">
+        <input type="checkbox" id="pt-b5-t2" onchange="topicChanged(5,'t2',this)">
+        <label for="pt-b5-t2">Mutation types (DNA, recombination, epigenetics)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t3">
+        <input type="checkbox" id="pt-b5-t3" onchange="topicChanged(5,'t3',this)">
+        <label for="pt-b5-t3">Selection levels (protein → cell → circuit → behaviour)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t4">
+        <input type="checkbox" id="pt-b5-t4" onchange="topicChanged(5,'t4',this)">
+        <label for="pt-b5-t4">Phylogenetic trees + parsimony</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t5">
+        <input type="checkbox" id="pt-b5-t5" onchange="topicChanged(5,'t5',this)">
+        <label for="pt-b5-t5">First NS debate (sponges vs ctenophores)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t6">
+        <input type="checkbox" id="pt-b5-t6" onchange="topicChanged(5,'t6',this)">
+        <label for="pt-b5-t6">Organism survival needs (homeostasis / eat / reproduce)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t7">
+        <input type="checkbox" id="pt-b5-t7" onchange="topicChanged(5,'t7',this)">
+        <label for="pt-b5-t7">E. coli — decision making without NS</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t8">
+        <input type="checkbox" id="pt-b5-t8" onchange="topicChanged(5,'t8',this)">
+        <label for="pt-b5-t8">Paramecium — Ca²⁺ channel escape response</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t9">
+        <input type="checkbox" id="pt-b5-t9" onchange="topicChanged(5,'t9',this)">
+        <label for="pt-b5-t9">C. elegans — 302 neurons, mapped connectome</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t10">
+        <input type="checkbox" id="pt-b5-t10" onchange="topicChanged(5,'t10',this)">
+        <label for="pt-b5-t10">Ion channel evolution (K⁺ → Ca²⁺ → Na⁺)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t11">
+        <input type="checkbox" id="pt-b5-t11" onchange="topicChanged(5,'t11',this)">
+        <label for="pt-b5-t11">Brain energy costs (20% BMR, 2% body mass)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t12">
+        <input type="checkbox" id="pt-b5-t12" onchange="topicChanged(5,'t12',this)">
+        <label for="pt-b5-t12">Information theory (1 bit, H=log₂M, sparse coding)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t13">
+        <input type="checkbox" id="pt-b5-t13" onchange="topicChanged(5,'t13',this)">
+        <label for="pt-b5-t13">3Na⁺/2K⁺ pump and ATP costs</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t14">
+        <input type="checkbox" id="pt-b5-t14" onchange="topicChanged(5,'t14',this)">
+        <label for="pt-b5-t14">Neural design principles (6 strategies)</label>
+      </div>
+      <div class="pt-subtopic" id="pt-wrap-b5-t15">
+        <input type="checkbox" id="pt-b5-t15" onchange="topicChanged(5,'t15',this)">
+        <label for="pt-b5-t15">Fast vision / fly compound eyes</label>
+      </div>
+    </div>
+    <div class="pt-meta">
+      <label>Confidence (1–5): <input type="range" min="1" max="5" value="1" class="pt-confidence" data-block="5" id="pt-conf-5" onchange="confidenceChanged(5,this.value)" oninput="confidenceChanged(5,this.value)"> <span id="pt-conf-val-5">1</span></label>
+      <span class="pt-last-reviewed">Last reviewed: <span id="pt-reviewed-5">Never</span></span>
+      <button onclick="markReviewed(5)" class="pt-review-btn">Mark reviewed today</button>
+    </div>
+  </div>
+
+  <!-- WEAK SPOTS -->
+  <div class="pt-weakspots">
+    <h3>Weak Spots</h3>
+    <p style="font-size:0.85rem;color:#888;margin-bottom:0.8rem;">Topics not yet checked off — focus your next session here.</p>
+    <ul id="pt-weaklist"></ul>
+  </div>
+
+  <!-- FLASHCARD SESSION LOG -->
+  <div class="pt-sessions">
+    <h3>Flashcard History</h3>
+    <div id="pt-session-list">No sessions yet.</div>
+  </div>
+
+</div><!-- end .content -->
+
+<script>
+(function() {
+  'use strict';
+
+  /* ── Topic metadata ─────────────────────────────────── */
+  var BLOCKS = {
+    1: {
+      title: 'Experimental Design & Statistics',
+      color: '#1976d2',
+      topics: {
+        t1: 'Scientific method (linear and circular models)',
+        t2: 'Hypothesis formulation (H0/H1, falsifiability)',
+        t3: 'Experimental design types (randomised, matched pair, factorial)',
+        t4: 'Controls, bias, NC3Rs',
+        t5: 'Data quality (raw vs processed, sources of noise)',
+        t6: 'Common errors (pseudo-replication, p-hacking, data dredging)',
+        t7: 'Vocabulary (false causality, transposed conditional)',
+        t8: 'Statistics: T-test (signal/noise, P<0.05, paired/unpaired)',
+        t9: 'Statistics: ANOVA (one-way, two-way, repeated measures)'
+      }
+    },
+    2: {
+      title: "Alzheimer's Disease & Bioinformatics",
+      color: '#8e24aa',
+      topics: {
+        t1: "Alzheimer's disease overview (amyloid, tau)",
+        t2: 'GWAS methodology',
+        t3: 'NFKB1 — neuroinflammation',
+        t4: 'IL1B — glial activation / synaptic dysfunction',
+        t5: 'C1QA — aberrant synapse elimination',
+        t6: 'WebGestalt bioinformatics tool',
+        t7: 'Research models (transgenic mice, iPSCs, PET)'
+      }
+    },
+    3: {
+      title: 'History of Neuroscience & Memory',
+      color: '#f57c00',
+      topics: {
+        t1: 'Brain in antiquity (humours, ventricles)',
+        t2: 'Renaissance contributions (Willis, cortical tissue)',
+        t3: 'Phrenology (pseudoscience, but stimulated localisation idea)',
+        t4: 'Cortical localisation (Fritsch & Hitzig, motor cortex)',
+        t5: 'H.M. — anterograde amnesia, preserved memories',
+        t6: 'Clive Wearing — episodic memory + consciousness',
+        t7: 'Memory types (episodic, semantic, procedural, STM, priming)',
+        t8: 'Kluver-Bucy syndrome (6 symptoms)',
+        t9: 'History of bioelectricity (Galvani, Hodgkin & Huxley)',
+        t10: 'Voltage clamp technique',
+        t11: 'Tetrodes vs silicon probes'
+      }
+    },
+    4: {
+      title: 'Schizophrenia & Autism Spectrum Disorder',
+      color: '#e53935',
+      topics: {
+        t1: 'Schizophrenia — positive and negative symptoms',
+        t2: 'DSM-V criteria (1%, 15yr, 5-10% suicide)',
+        t3: 'Dopamine hypothesis (D2, salience)',
+        t4: 'Glutamate hypothesis (fewer spines, NMDA)',
+        t5: 'Schizophrenia GWAS (DRD2)',
+        t6: 'ASD twin concordance (80-90% identical)',
+        t7: 'ASD DSM-5 diad (social communication + restricted interests)',
+        t8: 'Three syndromic forms (Rett, Tuberous sclerosis, Fragile X)',
+        t9: 'ASD variable features (regression, savants, seizures)',
+        t10: 'ASD genetics summary (~20 mutations, 15-20%)',
+        t11: 'SFARI database + iPSC modelling',
+        t12: 'Behavioural assays (elevated plus maze, 3-chamber social test)'
+      }
+    },
+    5: {
+      title: 'Evolution & Neural Efficiency',
+      color: '#1db954',
+      topics: {
+        t1: "Darwin's 4 principles",
+        t2: 'Mutation types (DNA, recombination, epigenetics)',
+        t3: 'Selection levels (protein → cell → circuit → behaviour)',
+        t4: 'Phylogenetic trees + parsimony',
+        t5: 'First NS debate (sponges vs ctenophores)',
+        t6: 'Organism survival needs (homeostasis / eat / reproduce)',
+        t7: 'E. coli — decision making without NS',
+        t8: 'Paramecium — Ca²⁺ channel escape response',
+        t9: 'C. elegans — 302 neurons, mapped connectome',
+        t10: 'Ion channel evolution (K⁺ → Ca²⁺ → Na⁺)',
+        t11: 'Brain energy costs (20% BMR, 2% body mass)',
+        t12: 'Information theory (1 bit, H=log₂M, sparse coding)',
+        t13: '3Na⁺/2K⁺ pump and ATP costs',
+        t14: 'Neural design principles (6 strategies)',
+        t15: 'Fast vision / fly compound eyes'
+      }
+    }
+  };
+
+  /* ── Total topic count ─────────────────────────────── */
+  var TOTAL_TOPICS = 0;
+  for (var b in BLOCKS) {
+    TOTAL_TOPICS += Object.keys(BLOCKS[b].topics).length;
+  }
+
+  /* ── Default state factory ─────────────────────────── */
+  function defaultState() {
+    var state = { blocks: {}, examDate: null };
+    for (var b in BLOCKS) {
+      var topics = {};
+      for (var t in BLOCKS[b].topics) topics[t] = false;
+      state.blocks[b] = { status: 'not-started', confidence: 1, lastReviewed: null, topics: topics };
+    }
+    return state;
+  }
+
+  /* ── Load / save state ─────────────────────────────── */
+  var STATE;
+  function loadState() {
+    try {
+      var raw = localStorage.getItem('neur0004_progress');
+      if (raw) {
+        STATE = JSON.parse(raw);
+        // Ensure all blocks and topics exist (forward-compat)
+        for (var b in BLOCKS) {
+          if (!STATE.blocks[b]) {
+            var topics = {};
+            for (var t in BLOCKS[b].topics) topics[t] = false;
+            STATE.blocks[b] = { status: 'not-started', confidence: 1, lastReviewed: null, topics: topics };
+          }
+          for (var t in BLOCKS[b].topics) {
+            if (STATE.blocks[b].topics[t] === undefined) STATE.blocks[b].topics[t] = false;
+          }
+        }
+      } else {
+        STATE = defaultState();
+      }
+    } catch(e) {
+      STATE = defaultState();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem('neur0004_progress', JSON.stringify(STATE)); } catch(e) {}
+  }
+
+  /* ── Restore UI from state ─────────────────────────── */
+  function restoreUI() {
+    for (var b in BLOCKS) {
+      var bs = STATE.blocks[b];
+      // Status buttons
+      var btns = document.querySelectorAll('.pt-block-card[data-block="' + b + '"] .pt-status');
+      btns.forEach(function(btn) {
+        btn.classList.remove('active');
+        if (btn.classList.contains(bs.status)) btn.classList.add('active');
+      });
+      // Confidence slider + display
+      var slider = document.getElementById('pt-conf-' + b);
+      if (slider) { slider.value = bs.confidence; }
+      var confVal = document.getElementById('pt-conf-val-' + b);
+      if (confVal) confVal.textContent = bs.confidence;
+      // Last reviewed
+      var reviewEl = document.getElementById('pt-reviewed-' + b);
+      if (reviewEl) reviewEl.textContent = bs.lastReviewed ? formatDate(bs.lastReviewed) : 'Never';
+      // Checkboxes
+      for (var t in bs.topics) {
+        var cb = document.getElementById('pt-b' + b + '-' + t);
+        if (cb) {
+          cb.checked = bs.topics[t];
+          var wrap = document.getElementById('pt-wrap-b' + b + '-' + t);
+          if (wrap) {
+            if (bs.topics[t]) wrap.classList.add('done');
+            else wrap.classList.remove('done');
+          }
+        }
+      }
+    }
+    // Exam date
+    if (STATE.examDate) {
+      var dateInput = document.getElementById('exam-date-input');
+      if (dateInput) dateInput.value = STATE.examDate;
+    }
+  }
+
+  /* ── Helpers ────────────────────────────────────────── */
+  function formatDate(isoStr) {
+    try {
+      var d = new Date(isoStr);
+      return d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+    } catch(e) { return isoStr; }
+  }
+
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  /* ── updateStats ─────────────────────────────────────── */
+  function updateStats() {
+    var checked = 0;
+    var confident = 0;
+    for (var b in BLOCKS) {
+      var bs = STATE.blocks[b];
+      for (var t in bs.topics) {
+        if (bs.topics[t]) checked++;
+      }
+      if (bs.status === 'confident' || bs.status === 'mastered') confident++;
+    }
+    var topicEl = document.getElementById('pt-stat-topics');
+    if (topicEl) topicEl.textContent = checked + '/' + TOTAL_TOPICS;
+    var blockEl = document.getElementById('pt-stat-blocks');
+    if (blockEl) blockEl.textContent = confident + '/5';
+  }
+
+  /* ── updateWeakSpots ─────────────────────────────────── */
+  function updateWeakSpots() {
+    var list = document.getElementById('pt-weaklist');
+    if (!list) return;
+    list.innerHTML = '';
+    var count = 0;
+    for (var b in BLOCKS) {
+      var bs = STATE.blocks[b];
+      for (var t in BLOCKS[b].topics) {
+        if (!bs.topics[t]) {
+          var li = document.createElement('li');
+          li.setAttribute('data-block', b);
+          li.textContent = 'Block ' + b + ': ' + BLOCKS[b].topics[t];
+          list.appendChild(li);
+          count++;
+        }
+      }
+    }
+    if (count === 0) {
+      var li = document.createElement('li');
+      li.style.color = '#1db954';
+      li.style.fontWeight = '600';
+      li.textContent = 'All topics checked off — great work!';
+      list.appendChild(li);
+    }
+  }
+
+  /* ── updateCountdown ─────────────────────────────────── */
+  function updateCountdown() {
+    var el = document.getElementById('pt-countdown');
+    if (!el) return;
+    if (!STATE.examDate) { el.textContent = ''; return; }
+    var now = new Date();
+    now.setHours(0,0,0,0);
+    var exam = new Date(STATE.examDate);
+    exam.setHours(0,0,0,0);
+    var diff = Math.round((exam - now) / 86400000);
+    el.classList.remove('past');
+    if (diff > 0) {
+      el.textContent = diff + ' day' + (diff !== 1 ? 's' : '') + ' to go';
+    } else if (diff === 0) {
+      el.textContent = 'Exam is today!';
+    } else {
+      el.classList.add('past');
+      el.textContent = 'Exam was ' + Math.abs(diff) + ' day' + (Math.abs(diff) !== 1 ? 's' : '') + ' ago';
+    }
+  }
+
+  /* ── updateFlashcardSessions ─────────────────────────── */
+  function updateFlashcardSessions() {
+    var container = document.getElementById('pt-session-list');
+    if (!container) return;
+    try {
+      var raw = localStorage.getItem('neur0004_flashcard_progress');
+      if (!raw) { container.innerHTML = '<p style="color:#aaa;font-size:0.85rem;font-style:italic;">No sessions yet.</p>'; return; }
+      var data = JSON.parse(raw);
+      var sessions = Array.isArray(data) ? data : (data.sessions || []);
+      if (!sessions.length) { container.innerHTML = '<p style="color:#aaa;font-size:0.85rem;font-style:italic;">No sessions yet.</p>'; return; }
+      // Show latest first, max 20
+      var toShow = sessions.slice().reverse().slice(0, 20);
+      var html = '';
+      toShow.forEach(function(s) {
+        var scoreText = '';
+        if (s.correct !== undefined && s.total !== undefined) {
+          var pct = Math.round((s.correct / s.total) * 100);
+          scoreText = s.correct + '/' + s.total + ' (' + pct + '%)';
+        } else if (s.score !== undefined) {
+          scoreText = s.score;
+        }
+        var dateText = s.date ? formatDate(s.date) : (s.timestamp ? formatDate(s.timestamp) : '');
+        var blockText = s.block ? 'Block ' + s.block : (s.topic || '');
+        html += '<div class="pt-session-item">';
+        html += '<span class="pt-session-detail">' + (blockText || 'Flashcards') + '</span>';
+        html += scoreText ? '<span class="pt-session-score">' + scoreText + '</span>' : '';
+        html += dateText ? '<span class="pt-session-date">' + dateText + '</span>' : '';
+        html += '</div>';
+      });
+      // Session count for stats
+      var statEl = document.getElementById('pt-stat-sessions');
+      if (statEl) statEl.textContent = sessions.length;
+      container.innerHTML = html;
+    } catch(e) {
+      container.innerHTML = '<p style="color:#aaa;font-size:0.85rem;font-style:italic;">No sessions yet.</p>';
+    }
+  }
+
+  /* ── Public: setStatus ───────────────────────────────── */
+  window.setStatus = function(blockNum, status, btn) {
+    STATE.blocks[blockNum].status = status;
+    saveState();
+    // Update button active states
+    var btns = document.querySelectorAll('.pt-block-card[data-block="' + blockNum + '"] .pt-status');
+    btns.forEach(function(b) { b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    updateStats();
+  };
+
+  /* ── Public: topicChanged ────────────────────────────── */
+  window.topicChanged = function(blockNum, topicKey, checkbox) {
+    STATE.blocks[blockNum].topics[topicKey] = checkbox.checked;
+    saveState();
+    var wrap = document.getElementById('pt-wrap-b' + blockNum + '-' + topicKey);
+    if (wrap) {
+      if (checkbox.checked) wrap.classList.add('done');
+      else wrap.classList.remove('done');
+    }
+    updateStats();
+    updateWeakSpots();
+  };
+
+  /* ── Public: confidenceChanged ───────────────────────── */
+  window.confidenceChanged = function(blockNum, value) {
+    STATE.blocks[blockNum].confidence = parseInt(value, 10);
+    saveState();
+    var el = document.getElementById('pt-conf-val-' + blockNum);
+    if (el) el.textContent = value;
+  };
+
+  /* ── Public: markReviewed ────────────────────────────── */
+  window.markReviewed = function(blockNum) {
+    var today = todayISO();
+    STATE.blocks[blockNum].lastReviewed = today;
+    saveState();
+    var el = document.getElementById('pt-reviewed-' + blockNum);
+    if (el) el.textContent = formatDate(today);
+  };
+
+  /* ── Public: saveExamDate ────────────────────────────── */
+  window.saveExamDate = function() {
+    var input = document.getElementById('exam-date-input');
+    if (!input || !input.value) return;
+    STATE.examDate = input.value;
+    saveState();
+    updateCountdown();
+  };
+
+  /* ── Init ────────────────────────────────────────────── */
+  loadState();
+  restoreUI();
+  updateStats();
+  updateWeakSpots();
+  updateCountdown();
+  updateFlashcardSessions();
+
+})();
+</script>
